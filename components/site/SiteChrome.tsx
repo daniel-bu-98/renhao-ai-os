@@ -59,7 +59,7 @@ function Contact() {
     <div className="contact-row" id="contact">
       <div>
         <h2>联系我</h2>
-        <a className="address" href="mailto:burenhao@gmail.com">burenhao@gmail.com <ArrowUpRight /></a>
+        <a className="address" href="mailto:burenhao@gmail.com">burenhao@gmail.com<ArrowUpRight /></a>
       </div>
       <div className="networks">
         <a href="https://github.com/daniel-bu-98" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={16} /></a>
