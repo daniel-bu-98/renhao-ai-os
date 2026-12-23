@@ -7,7 +7,7 @@ export const realtimeCode = (code: string) => /^0\d{5}$/.test(code);
 export const realtimeEnabled = () => {
   const mode = new URLSearchParams(location.search).get("river");
   const production = ["www.burenhao.website", "burenhao.website"].includes(location.hostname);
-  const enabled = process.env.NEXT_PUBLIC_RIVER_DEFAULT !== "v1";
+  const enabled = process.env.NEXT_PUBLIC_RIVER_DEFAULT === "v2";
   return (production || !!process.env.NEXT_PUBLIC_RIVER_SERVER) && (mode === "v2" || (enabled && mode !== "v1"));
 };
 
