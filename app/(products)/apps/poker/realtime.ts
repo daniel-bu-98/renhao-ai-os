@@ -84,7 +84,8 @@ export function connectTable(code: string, key: string, initial: Payload, listen
     ready = false;
     clearInterval(heartbeat);
     finish(false);
-    if (!established && delay >= 2400) {
+    // On reload the stored seat is still valid even if the network isn't back yet.
+    if (initial.op !== "restore" && !established && delay >= 2400) {
       stop();
       listener.close();
       listener.error("暂时连不上实时牌桌，请检查网络后重试");

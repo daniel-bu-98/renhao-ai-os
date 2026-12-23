@@ -93,6 +93,20 @@ test("realtime: a room wake preserves identity, private views and rejects repeat
   assert.deepEqual(b.last.state.hand, hand);
 });
 
+test("realtime: client disconnect completes the handshake without removing the seat", async () => {
+  const {
+    table,
+    clients: [a],
+    data,
+  } = await setup();
+  const me = a.last.state.me;
+  await table.webSocketClose(a, 4000);
+  assert.equal(a.readyState, 3);
+  assert.equal(data.get("room").members[0].id, me);
+  assert.equal(data.get("room").host, me);
+  assert.ok(data.get("alarm") < data.get("room").expires);
+});
+
 test("realtime: alarms act without polling, preserve the host and free the final seat", async () => {
   const {
     table,

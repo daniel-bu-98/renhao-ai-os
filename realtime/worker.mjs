@@ -256,7 +256,9 @@ export class RiverTable {
     this.push(ws, c.id, error, c.op === "leave" && !error);
   }
 
-  async webSocketClose(ws) {
+  async webSocketClose(ws, code) {
+    // Finish the hibernating socket's closing handshake so a client can reconnect immediately.
+    if (code !== 1006) ws.close();
     const r = this.room;
     if (!r) return;
     const { key, seen } = ws.deserializeAttachment();

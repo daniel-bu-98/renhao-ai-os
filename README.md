@@ -27,7 +27,9 @@
 
 ## River Club
 
-`POST /api/poker` 是唯一的游戏接口，`workflows/river.js` 串行处理每桌命令。线上使用 Vercel Workflow，开发使用本机 Workflow 存储。不要把私有流、房间快照或调试数据放进静态资源或返回给浏览器。只通过 `lib/river/room.mjs` 的 `view()` 生成当前玩家可见的信息。房间最长开放 8 小时，最后一位玩家离桌即关闭；平台日志与执行记录按平台保留策略管理。同步请求为长轮询，在线玩家触发到期检查，房主离线超过 90 秒后由在线玩家接管。上线后关注工作流步骤、存储和函数用量。
+房号首位为 `0` 的牌桌通过 [实时房间服务](realtime/README.md) 使用 WebSocket 和 Cloudflare Durable Objects。其他房号走 `POST /api/poker`，由 `workflows/river.js` 串行处理，使用 Vercel Workflow 和长轮询。切换新牌桌的默认服务不影响已开的房间。
+
+两种服务只通过 `lib/river/room.mjs` 的 `view()` 生成当前玩家可见的信息。不要把私有流、房间快照或调试数据放进静态资源或返回给浏览器。房间最长开放 8 小时，最后一位玩家离桌即关闭；平台日志与执行记录按平台保留策略管理。房主离线超过 90 秒后由在线玩家接管。
 
 本地运行 `npm run dev`，使用两个独立浏览器窗口测试邀请链接和房号审批。重连依赖原标签页的会话存储。规则回归可单独运行 `node --test tests/river.test.mjs`。发布时查验底牌隔离、手机刷新、摊牌分池和离桌。不要记录或提交邀请链接、玩家密钥与牌局数据。
 
