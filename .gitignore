@@ -29,3 +29,4 @@ pnpm-debug.log*
 /.workflow-data/
 /app/.well-known/workflow/
 /.swc
+.wrangler/

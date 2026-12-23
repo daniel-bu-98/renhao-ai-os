@@ -1,0 +1,15 @@
+{
+  "name": "river-club-realtime",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-06-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "vars": { "ORIGINS": "https://www.burenhao.website,https://burenhao.website" },
+  "durable_objects": { "bindings": [{ "name": "TABLE", "class_name": "RiverTable" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["RiverTable"] }],
+  "ratelimits": [
+    { "name": "CREATES", "namespace_id": "8642301", "simple": { "limit": 10, "period": 60 } },
+    { "name": "CONNECTS", "namespace_id": "8642302", "simple": { "limit": 90, "period": 60 } }
+  ]
+}

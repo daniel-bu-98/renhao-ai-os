@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { allocate, connectTable, realtimeCode, realtimeEnabled } from "./realtime";
 
 export type Person = { id: string; name: string; avatar: number };
 export type Member = Person & { seat: number | null; stack: number; out: boolean };
@@ -42,8 +43,8 @@ export type Room = {
     players: Player[];
   };
 };
-type State = (Room & { pending?: false }) | { pending: true; code: string; seq: number };
-type Session = { code: string; key: string };
+export type State = (Room & { pending?: false }) | { pending: true; code: string; seq: number };
+type Session = { code: string; key: string; join?: Record<string, unknown> };
 export type Send = (op: string, details?: Record<string, unknown>) => Promise<boolean>;
 const base = "/apps/poker";
 const storage = "river:session:";
@@ -58,15 +59,18 @@ export function useRoom() {
   const latest = useRef<State | null>(null);
   const submitting = useRef(false);
   const leaving = useRef(false);
+  const table = useRef<ReturnType<typeof connectTable> | null>(null);
 
   const reset = useCallback(() => {
+    table.current?.stop();
+    table.current = null;
     if (latest.current) sessionStorage.removeItem(storage + latest.current.code);
     latest.current = null;
     setRoom(null);
     setSession(null);
     setInvite({ code: "", token: "" });
     setOffline(false);
-    window.history.replaceState(null, "", base);
+    window.history.replaceState(null, "", base + location.search);
   }, []);
 
   const request = useCallback(
@@ -119,6 +123,39 @@ export function useRoom() {
 
   useEffect(() => {
     if (!session) return;
+    if (realtimeCode(session.code)) {
+      const { code, key } = session;
+      try {
+        const current = connectTable(code, key, session.join ?? { op: "restore" }, {
+          update(state) {
+            if (latest.current && state.seq < latest.current.seq) return;
+            if (!latest.current) {
+              sessionStorage.setItem(storage + code, key);
+              window.history.replaceState(null, "", `${base}${location.search}#room=${code}`);
+            }
+            latest.current = state;
+            setRoom(state);
+          },
+          close() {
+            sessionStorage.removeItem(storage + code);
+            reset();
+          },
+          error: setError,
+          offline: setOffline,
+        });
+        table.current = current;
+        return () => {
+          current.stop();
+          table.current = null;
+        };
+      } catch {
+        const timer = setTimeout(() => {
+          reset();
+          setError("实时牌桌暂不可用");
+        }, 0);
+        return () => clearTimeout(timer);
+      }
+    }
     let stopped = false;
     let retry = 0;
     let timer: ReturnType<typeof setTimeout>;
@@ -156,7 +193,7 @@ export function useRoom() {
       window.removeEventListener("online", resume);
       document.removeEventListener("visibilitychange", resume);
     };
-  }, [session, request]);
+  }, [session, request, reset]);
 
   const send: Send = async (op, details = {}) => {
     if (submitting.current) return false;
@@ -165,6 +202,26 @@ export function useRoom() {
     setBusy(true);
     setError("");
     try {
+      if (session && realtimeCode(session.code)) {
+        if (!table.current || offline) return false;
+        return await table.current.command({
+          ...details,
+          op,
+          turn: room && !room.pending ? room.turn : undefined,
+        });
+      }
+      if (op === "create" && realtimeEnabled()) {
+        const key = crypto.randomUUID();
+        const code = await allocate({ ...details, key });
+        sessionStorage.setItem(storage + code, key);
+        window.history.replaceState(null, "", `${base}${location.search}#room=${code}`);
+        setSession({ code, key });
+        return true;
+      }
+      if (op === "join" && realtimeCode(String(details.code))) {
+        setSession({ code: String(details.code), key: crypto.randomUUID(), join: { ...details, op } });
+        return true;
+      }
       return await request(
         {
           ...details,
