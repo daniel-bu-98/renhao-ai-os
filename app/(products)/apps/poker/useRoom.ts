@@ -1,0 +1,197 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+export type Person = { id: string; name: string; avatar: number };
+export type Member = Person & { seat: number | null; stack: number; out: boolean };
+export type Player = Person & {
+  seat: number;
+  stack: number;
+  action: string;
+  folded: boolean;
+  prize: number;
+  bet: number;
+  cards: string[] | null;
+};
+export type Options = { price: number; min: number; max: number; call: number; raise: boolean };
+export type Room = {
+  me: string;
+  host: string;
+  members: Member[];
+  queue: Person[];
+  seq: number;
+  code: string;
+  invite: string | null;
+  locked: boolean;
+  seats: number;
+  blind: number;
+  buyIn: number;
+  seconds: number;
+  turn: number;
+  remaining: number;
+  expires: number;
+  ready: number;
+  messages: { id: string; name: string; text: string; at: number }[];
+  hand: null | {
+    number: number;
+    street: number;
+    actor: string | null;
+    dealer: string;
+    board: string[];
+    result: { shown: boolean; total: number } | null;
+    pot: number;
+    options: Options | null;
+    players: Player[];
+  };
+};
+type State = (Room & { pending?: false }) | { pending: true; code: string; seq: number };
+type Session = { code: string; key: string };
+export type Send = (op: string, details?: Record<string, unknown>) => Promise<boolean>;
+const base = "/apps/poker";
+const storage = "river:session:";
+
+export function useRoom() {
+  const [room, setRoom] = useState<State | null>(null);
+  const [invite, setInvite] = useState({ code: "", token: "" });
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [session, setSession] = useState<Session | null>(null);
+  const latest = useRef<State | null>(null);
+  const submitting = useRef(false);
+  const leaving = useRef(false);
+
+  const reset = useCallback(() => {
+    if (latest.current) sessionStorage.removeItem(storage + latest.current.code);
+    latest.current = null;
+    setRoom(null);
+    setSession(null);
+    setInvite({ code: "", token: "" });
+    setOffline(false);
+    window.history.replaceState(null, "", base);
+  }, []);
+
+  const request = useCallback(
+    async (data: Record<string, unknown>, signal?: AbortSignal) => {
+      const response = await fetch("/api/poker", {
+        method: "POST",
+        body: JSON.stringify(data),
+        headers: { "Content-Type": "application/json" },
+        signal,
+      });
+      const result = await response.json();
+      if (signal?.aborted) return false;
+      if (response.status === 410 && data.op === "sync" && leaving.current) return true;
+      if (response.status === 410) reset();
+      if (!response.ok) {
+        if (data.op === "sync" && response.status !== 410) throw new Error("retry");
+        setError(result.error ?? "连接失败，请重试");
+        return false;
+      }
+      if (result.left) reset();
+      else if (!latest.current || result.seq >= latest.current.seq) {
+        latest.current = result;
+        setRoom(result);
+        if (data.op === "join" || data.op === "create") {
+          const key = String(data.key);
+          sessionStorage.setItem(storage + result.code, key);
+          window.history.replaceState(null, "", `${base}#room=${result.code}`);
+          setSession({ code: result.code, key });
+        }
+      }
+      setOffline(false);
+      return true;
+    },
+    [reset],
+  );
+
+  useEffect(() => {
+    function restore() {
+      const params = new URLSearchParams(location.hash.slice(1));
+      const [code, token = ""] = (params.get("join") || params.get("room") || "").split(".");
+      const key = sessionStorage.getItem(storage + code);
+      if (/^\d{6}$/.test(code)) {
+        if (key) setSession({ code, key });
+        else setInvite({ code, token });
+      }
+    }
+    const frame = requestAnimationFrame(restore);
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
+  useEffect(() => {
+    if (!session) return;
+    let stopped = false;
+    let retry = 0;
+    let timer: ReturnType<typeof setTimeout>;
+    let controller: AbortController;
+    async function sync() {
+      const current = new AbortController();
+      controller = current;
+      try {
+        const ok = await request(
+          { ...session, op: "sync", seq: latest.current?.seq },
+          AbortSignal.any([current.signal, AbortSignal.timeout(29000)]),
+        );
+        if (!ok) return;
+        retry = 0;
+      } catch {
+        if (stopped || current.signal.aborted) return;
+        setOffline(true);
+        retry = Math.min(8000, retry * 2 || 900);
+      }
+      if (!stopped) timer = setTimeout(sync, retry || 120);
+    }
+    function resume() {
+      if (document.hidden) return;
+      controller?.abort();
+      clearTimeout(timer);
+      void sync();
+    }
+    void sync();
+    window.addEventListener("online", resume);
+    document.addEventListener("visibilitychange", resume);
+    return () => {
+      stopped = true;
+      clearTimeout(timer);
+      controller?.abort();
+      window.removeEventListener("online", resume);
+      document.removeEventListener("visibilitychange", resume);
+    };
+  }, [session, request]);
+
+  const send: Send = async (op, details = {}) => {
+    if (submitting.current) return false;
+    leaving.current = op === "leave";
+    submitting.current = true;
+    setBusy(true);
+    setError("");
+    try {
+      return await request(
+        {
+          ...details,
+          ...(session ?? { key: crypto.randomUUID() }),
+          op,
+          turn: room && !room.pending ? room.turn : undefined,
+        },
+        AbortSignal.timeout(29000),
+      );
+    } catch {
+      setError("连接中断，请检查网络后重试");
+      return false;
+    } finally {
+      leaving.current = false;
+      setBusy(false);
+      submitting.current = false;
+    }
+  };
+  return {
+    room,
+    invite,
+    busy,
+    error,
+    offline,
+    send,
+    reset,
+    clear: () => setError(""),
+    restoring: session && !room,
+  };
+}

@@ -20,6 +20,6 @@ export const products: Product[] = [
     subtitle: "Texas Hold’em",
     category: "游戏",
     cover: "/apps/poker.webp",
-    href: null,
+    href: "/apps/poker",
   },
 ];

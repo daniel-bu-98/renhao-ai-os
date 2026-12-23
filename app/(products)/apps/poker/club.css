@@ -1,0 +1,404 @@
+.riverClub {
+  isolation: isolate;
+  position: relative;
+}
+.riverClub svg.lucide {
+  fill: none;
+  stroke-width: 1.8;
+}
+.riverClub .entry {
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  position: relative;
+  padding: 65px 22px 42px;
+  background: linear-gradient(90deg, #06111921, #061119c9 40%, #061119c9 60%, #06111921);
+}
+.riverClub .entry form {
+  width: min(100%, 364px);
+  padding-bottom: 14px;
+}
+.riverClub .backlink {
+  position: absolute;
+  left: 4%;
+  top: 24px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #e1e2df;
+  font-size: 14px;
+}
+.riverClub .clubtitle {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  justify-content: center;
+  color: #ffdfa3;
+  text-shadow: 0 2px 25px #0a0e14;
+}
+.riverClub .clubtitle h1 {
+  font:
+    400 55px/1.15 dm-serif-display,
+    Georgia,
+    serif;
+  white-space: nowrap;
+}
+.riverClub .clubtitle .crest {
+  width: 53px;
+  height: 56px;
+}
+.riverClub .entry .badge {
+  font-size: 14px;
+  color: #e0e9e7;
+  margin: 12px 0 28px;
+}
+.riverClub .modes {
+  display: flex;
+  background: #09131dd1;
+  border: 1px solid #bbbfa940;
+  border-radius: 7px;
+  padding: 4px;
+}
+.riverClub .modes button {
+  flex: 1;
+  color: #a6b4bd;
+  border-radius: 4px;
+}
+.riverClub .modes [aria-pressed="true"] {
+  background: #1f4e46;
+  color: #fff1cc;
+  box-shadow: inset 0 0 0 1px #76c4a94a;
+}
+.riverClub .entry label {
+  color: #edf1ef;
+  font-size: 14px;
+}
+.riverClub .entry input,
+.riverClub .entry select {
+  background: #0c1720ed;
+  color: white;
+}
+.riverClub .entry summary,
+.riverClub .watch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  margin: 15px 0 2px;
+  min-height: 35px;
+  cursor: pointer;
+}
+.riverClub .entry summary span {
+  margin-left: auto;
+  color: #f6d9a6;
+}
+.riverClub .entry summary::-webkit-details-marker {
+  display: none;
+}
+.riverClub .entry details[open] summary svg {
+  transform: rotate(180deg);
+}
+.riverClub .watch input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: var(--gold);
+  margin: 0;
+}
+.riverClub .entry .gold {
+  min-height: 53px;
+  font-size: 16px;
+}
+.riverClub .legal {
+  text-align: center;
+  font-size: 12px;
+  color: #c0cacd;
+  margin-top: 23px;
+}
+.riverClub #brand {
+  padding: 0;
+}
+.riverClub #brand:hover {
+  background-color: transparent;
+}
+.riverClub .waiting {
+  white-space: nowrap;
+  text-align: center;
+  color: #e0efde;
+  font-size: 14px;
+}
+.riverClub .waiting .title {
+  margin-bottom: 10px;
+  font-size: 34px;
+}
+.riverClub .waiting .outline {
+  border-color: #f4db9999;
+  color: #ffdf9e;
+  background: #092e289e;
+  margin-top: 20px;
+}
+.riverClub #toast,
+.riverClub .requests {
+  position: fixed;
+  top: calc(var(--head) + 8px);
+  z-index: 7;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #ffe3ab;
+  color: #141f24;
+  white-space: normal;
+  width: max-content;
+  max-width: 92%;
+}
+.riverClub #talk {
+  position: fixed;
+  bottom: calc(var(--foot) + 14px);
+  margin: 0;
+  max-width: min(90%, 400px);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.riverClub .playerInfo {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.riverClub .playerInfo span {
+  display: block;
+}
+.riverClub .choicesBottom {
+  margin-top: 16px;
+}
+.riverClub .chatInput {
+  flex: 1;
+  margin: 0 10px 0 0;
+}
+.riverClub .messages {
+  display: flex;
+  flex-direction: column;
+  justify-content: safe flex-end;
+  max-height: 40svh;
+  overflow: auto;
+  gap: 10px;
+  margin-bottom: 16px;
+  overflow-wrap: anywhere;
+}
+.riverClub .messages b {
+  color: var(--gold);
+}
+.riverClub #act .urgent {
+  color: #ff936e;
+}
+.riverClub #act strong {
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  max-width: 100%;
+}
+.riverClub .crowded .seat:not(.south) {
+  --avatar: clamp(27px, 4.6cqh, 46px);
+  --cw: min(3.3cqw, 5.5cqh);
+  gap: 3px;
+  transform: translate(-50%, -50%);
+}
+.riverClub .crowded .seat:not(.south) .person {
+  min-width: 0;
+  width: min(17cqw, 149px);
+  padding-right: 5px;
+  gap: 7px;
+}
+.riverClub .crowded .name,
+.riverClub .crowded .cash {
+  font-size: 13px;
+}
+.riverClub .crowded .name {
+  max-width: min(9cqw, 80px);
+}
+.riverClub .crowded .seat:not(.south) .bet {
+  font-size: 12px;
+  padding: 2px 8px;
+}
+.riverClub :is(.n1, .n2, .n3) {
+  top: 15%;
+}
+.riverClub .n1 {
+  left: 29%;
+}
+.riverClub .n2 {
+  left: 50%;
+}
+.riverClub .n3 {
+  left: 71%;
+}
+.riverClub :is(.w1, .w2, .w3) {
+  left: 10%;
+}
+.riverClub :is(.e1, .e2, .e3) {
+  left: 90%;
+}
+.riverClub :is(.w1, .e1) {
+  top: 21%;
+}
+.riverClub :is(.w2, .e2) {
+  top: 49%;
+}
+.riverClub :is(.w3, .e3) {
+  top: 77%;
+}
+@media (max-width: 730px) {
+  .riverClub .entry {
+    background: #08131b99;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .riverClub .clubtitle h1 {
+    font-size: 43px;
+  }
+  .riverClub .clubtitle .crest {
+    width: 40px;
+    height: 42px;
+  }
+  .riverClub header .bar {
+    gap: 3px;
+  }
+  .riverClub header .tool {
+    width: 30px;
+  }
+  .riverClub header .tool svg {
+    width: 19px;
+  }
+  .riverClub #room {
+    font-size: 12px;
+    padding: 0 0 0 7px;
+    margin: 0 0 0 4px;
+  }
+  .riverClub #room svg {
+    display: none;
+  }
+  .riverClub .crowded .seat:not(.south) {
+    --avatar: 25px;
+    --cw: min(7.4cqw, 5.3cqh);
+    gap: 2px;
+  }
+  .riverClub .crowded .seat:not(.south) .person {
+    width: 29.5cqw;
+    max-width: 125px;
+    gap: 4px;
+    height: 36px;
+    padding: 3px;
+  }
+  .riverClub .crowded .seat:not(.south) .name,
+  .riverClub .crowded .seat:not(.south) .cash {
+    font-size: 11px;
+    max-width: 17cqw;
+  }
+  .riverClub .crowded .seat:not(.south) .cash svg,
+  .riverClub .crowded .seat:not(.south) .bet svg {
+    display: none;
+  }
+  .riverClub .crowded .seat:not(.south) .bet {
+    font-size: 10px;
+    line-height: 1.2;
+    padding: 2px 4px;
+  }
+  .riverClub .crowded .dealer {
+    right: 0;
+    top: -5px;
+    width: 16px;
+    height: 16px;
+    font-size: 9px;
+  }
+  .riverClub :is(.n1, .n2, .n3) {
+    top: 10%;
+  }
+  .riverClub .n1 {
+    left: 18%;
+  }
+  .riverClub .n3 {
+    left: 82%;
+  }
+  .riverClub :is(.w1, .w2, .w3) {
+    left: 16%;
+  }
+  .riverClub :is(.e1, .e2, .e3) {
+    left: 84%;
+  }
+  .riverClub :is(.w1, .e1) {
+    top: 29%;
+  }
+  .riverClub :is(.w2, .e2) {
+    top: 70%;
+  }
+  .riverClub :is(.w3, .e3) {
+    top: 89%;
+  }
+  .riverClub .crowded #center {
+    top: 49%;
+    gap: 5px;
+  }
+  .riverClub .crowded #board {
+    --cw: min(13cqw, 9.8cqh);
+  }
+  .riverClub .crowded .seat.south {
+    bottom: 2%;
+    --cw: min(14cqw, 10cqh);
+  }
+  .riverClub .crowded .south .person {
+    min-width: 0;
+    width: 32cqw;
+    max-width: 145px;
+    --avatar: 26px;
+    padding-right: 2px;
+  }
+  .riverClub .crowded .south .bet {
+    bottom: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 1px 5px;
+  }
+  .riverClub .crowded .south .name,
+  .riverClub .crowded .south .cash {
+    max-width: 18cqw;
+    font-size: 11px;
+  }
+  .riverClub .crowded .south .cash svg {
+    display: none;
+  }
+  .riverClub #act {
+    flex-wrap: nowrap;
+    overflow: hidden;
+  }
+  .riverClub #act strong {
+    min-width: 0;
+  }
+  .riverClub #act span {
+    white-space: nowrap;
+  }
+  .riverClub #next {
+    width: 100%;
+  }
+}
+@media (max-width: 730px) and (max-height: 720px) {
+  .riverClub .crowded .seat:not(.south) .hand:has(.back) {
+    display: none;
+  }
+  .riverClub .crowded .seat:not(.south) {
+    --cw: 4cqh;
+  }
+  .riverClub .crowded #prize {
+    height: 22px;
+  }
+  .riverClub .crowded #street {
+    font-size: 10px;
+  }
+  .riverClub .crowded .seat.south {
+    --cw: 9cqh;
+  }
+}
+@media (max-width: 370px) {
+  .riverClub #brand {
+    font-size: 0;
+    gap: 0;
+  }
+  .riverClub #brand .crest {
+    width: 30px;
+  }
+}

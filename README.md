@@ -11,6 +11,7 @@
 | `/career` | `app/(website)/career/` | 仅站内锚点及职业邮箱，精选履历在 `content/history.ts`，研究在 `content/work.ts`。 |
 | `/blog`、`/ai-data-engine` | `app/(website)/` | 创作目录与原有文章。正文在 `content/articles/`，文章仅返回创作目录。 |
 | `/apps`、`/apps/<slug>` | `app/(products)/apps/` | 独立产品目录与应用，条目在 `content/products.ts`，空目录仍可访问。 |
+| `/apps/poker` | `app/(products)/apps/poker/` | River Club，2 至 9 人私人娱乐桌，不提供公开房间列表或筹码兑换。 |
 | `/lab`、`/lab/<slug>` | `app/(lab)/lab/` | 工具、演示和实验，在 `content/work.ts` 的 `experiments` 登记。 |
 | `/s/<id>` | `app/(sharing)/s/` | 预留分享页，不在导航中展示，没有上传服务。 |
 
@@ -23,6 +24,12 @@
 3. 在 `content/products.ts` 设置 `title`、`subtitle`、`category`、`cover` 和 `href`。`href: null` 只展示筹备状态。直达和刷新验证通过后再填 `/apps/<slug>` 或 HTTPS 外链。未打算公开的产品不要登记。
 
 分享页放在 `app/(sharing)/s/<id>/page.tsx`。`/me`、`/career` 与分享页默认请求搜索引擎不收录。**入口隔离与不收录不是访问控制**。知道路径的人仍能打开页面，公开仓库及 `public/` 下的文件也可直接读取。不要在这里存放私密文件、密钥或大型音视频。
+
+## River Club
+
+`POST /api/poker` 是唯一的游戏接口，`workflows/river.js` 串行处理每桌命令。线上使用 Vercel Workflow，开发使用本机 Workflow 存储。不要把私有流、房间快照或调试数据放进静态资源或返回给浏览器。只通过 `lib/river/room.mjs` 的 `view()` 生成当前玩家可见的信息。房间最长开放 8 小时，最后一位玩家离桌即关闭；平台日志与执行记录按平台保留策略管理。同步请求为长轮询，在线玩家触发到期检查，房主离线超过 90 秒后由在线玩家接管。上线后关注工作流步骤、存储和函数用量。
+
+本地运行 `npm run dev`，使用两个独立浏览器窗口测试邀请链接和房号审批。重连依赖原标签页的会话存储。规则回归可单独运行 `node --test tests/river.test.mjs`。发布时查验底牌隔离、手机刷新、摊牌分池和离桌。不要记录或提交邀请链接、玩家密钥与牌局数据。
 
 ## 验证与发布
 
