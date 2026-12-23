@@ -1,9 +1,11 @@
-import Catalog from "@/components/site/Catalog";
+import { products } from "@/content/products";
 import { siteMetadata } from "@/config/site";
-import { products } from "@/content/work";
+import ProductShelf from "./ProductShelf";
 
-export const metadata = siteMetadata("/apps", "产品｜BU Renhao", "BU Renhao 的独立产品。");
+export const metadata = siteMetadata("/apps", "产品中心｜App Shelf", "学习工具与在线游戏。", {
+  image: "/apps/share.jpg",
+});
 
 export default function ProductsPage() {
-  return <Catalog title="产品" entries={products} />;
+  return <ProductShelf products={products} />;
 }

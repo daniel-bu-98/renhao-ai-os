@@ -1,9 +1,17 @@
-import Catalog from "@/components/site/Catalog";
+import { Publication } from "@/components/site/SiteFrame";
 import { siteMetadata } from "@/config/site";
+import { WorkGrid } from "@/components/site/Work";
 import { experiments } from "@/content/work";
 
-export const metadata = siteMetadata("/lab", "实验室｜BU Renhao", "AI 数据运营平台演示与日常工作中的 AI 工具。");
+export const metadata = siteMetadata("/lab", "实验室｜Lab", "实验与原型。", { unlisted: true });
 
 export default function LabPage() {
-  return <Catalog title="实验室" entries={experiments} />;
+  return (
+    <Publication section="lab">
+      <main className="wrap catalog">
+        <h1>实验室</h1>
+        {experiments.length ? <WorkGrid entries={experiments} catalog /> : <p>暂无公开实验。</p>}
+      </main>
+    </Publication>
+  );
 }

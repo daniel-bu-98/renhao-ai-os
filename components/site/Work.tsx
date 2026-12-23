@@ -11,7 +11,7 @@ function Preview({ entry }: { entry: Extract<Entry, { category: "研究" }> }) {
   const [zoom, setZoom] = useState(100);
   return (
     <>
-      <button type="button" className="work-action" aria-haspopup="dialog" aria-label={`查看研究：${entry.title}`}
+      <button type="button" className="work-action" aria-haspopup="dialog" title="查看研究一页纸" aria-label={`查看研究：${entry.title}`}
         onClick={() => {
           setZoom(100);
           dialog.current?.showModal();
@@ -42,23 +42,6 @@ function Preview({ entry }: { entry: Extract<Entry, { category: "研究" }> }) {
   );
 }
 
-export function FilteredWork({ entries }: { entries: Entry[] }) {
-  const categories = ["全部", ...new Set(entries.map(entry => entry.category))];
-  const [category, setCategory] = useState("全部");
-  const selected = entries.filter(entry => category === "全部" || category === entry.category);
-  return (
-    <>
-      <div className="collection-heading">
-        <h2 id="projects-title">项目与研究</h2>
-        <div className="filters" role="group" aria-label="筛选内容">
-          {categories.map(item => <button type="button" key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item}</button>)}
-        </div>
-      </div>
-      <WorkGrid entries={selected} />
-    </>
-  );
-}
-
 function WorkAction({ entry }: { entry: Entry }) {
   if (entry.category === "研究") return <Preview entry={entry} />;
   if (entry.href.startsWith("/")) {
@@ -79,11 +62,7 @@ export function WorkGrid({ entries, catalog = false }: { entries: Entry[]; catal
       {entries.map(entry => (
         <article className="work-item" key={entry.href ?? entry.cover}>
           <div className="cover" data-kind={entry.category}>
-            {entry.cover === null ? (
-              <div className="library-art" aria-hidden="true"><span>Prompt</span><span>Copilot</span><span>Workflow</span></div>
-            ) : (
-              <Image src={entry.cover} alt="" fill sizes={catalog ? "(max-width: 620px) 100vw, 50vw" : "(max-width: 620px) 100vw, (max-width: 1000px) 49vw, 385px"} />
-            )}
+            <Image src={entry.cover} alt="" fill sizes="(max-width: 620px) 100vw, 50vw" />
           </div>
           <div className="work-meta">{entry.category}<span>{entry.topic}</span></div>
           <Title>{entry.title}</Title>

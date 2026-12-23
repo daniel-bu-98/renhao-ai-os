@@ -6,24 +6,26 @@
 
 | URL | 文件 | 用途 |
 | --- | --- | --- |
-| `/`、`/career` | `app/(website)/` | 首页精选、联系方式和个人履历。履历事实在 `content/history.ts`。 |
-| `/blog`、`/ai-data-engine` | `app/(website)/` | 创作目录与原有文章。正文在 `content/articles/`。 |
-| `/apps`、`/apps/<slug>` | `app/(products)/apps/` | 产品目录与独立产品。目录为空时不展示，访问返回 404。 |
-| `/lab`、`/lab/<slug>` | `app/(lab)/lab/` | 工具、演示和实验。支持站内页面或外链。 |
+| `/`、`/others/*` | `next.config.ts` | 临时重定向至 `/apps`，不返回个人首页。 |
+| `/me` | `app/(website)/me/` | 个人介绍、各模块入口及完整联系方式。`/life` 暂未开放。 |
+| `/career` | `app/(website)/career/` | 仅站内锚点及职业邮箱，精选履历在 `content/history.ts`，研究在 `content/work.ts`。 |
+| `/blog`、`/ai-data-engine` | `app/(website)/` | 创作目录与原有文章。正文在 `content/articles/`，文章仅返回创作目录。 |
+| `/apps`、`/apps/<slug>` | `app/(products)/apps/` | 独立产品目录与应用，条目在 `content/products.ts`，空目录仍可访问。 |
+| `/lab`、`/lab/<slug>` | `app/(lab)/lab/` | 工具、演示和实验，在 `content/work.ts` 的 `experiments` 登记。 |
 | `/s/<id>` | `app/(sharing)/s/` | 预留分享页，不在导航中展示，没有上传服务。 |
 
-根布局只管理文档和域名。主站使用 `SiteFrame`；产品和实验只在**目录页**引用它，新增工具不会继承网站的导航、页脚和排版。各模块目前一起构建发布，并非独立部署。
+根布局只管理文档和域名。导航是单向的：只有 `/me` 列出其他模块。个人与职业页使用 `PersonalFrame`，创作与实验室使用 `Publication`，均不在根布局中引入。产品和分享页面不要引入个人导航、头像、联系组件或履历数据。各模块一起构建发布，并非独立部署。
 
 ## 接入一个产品
 
-1. 添加 `app/(products)/apps/<slug>/page.tsx`，设置独立的 `metadata` 和返回 `/apps` 或首页的入口。界面组件、状态、`*.module.css` 与页面放在一起，静态图片放在 `public/apps/<slug>/`。实验使用同样的 `lab` 目录约定。只有外链的工具不需要新建页面。
-2. 在 `content/work.ts` 的 `products` 中登记 `{ category: "产品", title, topic, summary, cover, href: "/apps/<slug>" }`。`cover` 用站内图片路径；独立部署的产品可用 HTTPS 链接。实验登记到 `experiments`。第一个条目会自动开启对应目录入口。
-3. 首页精选只取 `featured`，职业页只取 `careerWork`。按需引用同一个条目，不复制内容。导航定义在 `config/navigation.ts`，不在页面里逐处加链接。
+1. 英语听力和德州扑克预留 `listening`、`poker`。在 `app/(products)/apps/<slug>/page.tsx` 创建真实页面，组件和 `*.module.css` 与页面放在一起，图片放在 `public/apps/<slug>/`。如需返回入口，只返回 `/apps`。
+2. 用 `siteMetadata("/apps/<slug>", 标题, 描述, { icon, image })` 设置产品自己的图标和分享图，不引用个人素材。仅外链产品无需新建站内页面。
+3. 在 `content/products.ts` 设置 `title`、`subtitle`、`category`、`cover` 和 `href`。`href: null` 只展示筹备状态。直达和刷新验证通过后再填 `/apps/<slug>` 或 HTTPS 外链。未打算公开的产品不要登记。
 
-分享页放在 `app/(sharing)/s/<id>/page.tsx`，默认请求搜索引擎不收录。**不收录不是访问控制**。未加服务端鉴权前只能发布公开资料；不要把私密文件、密钥、大型音视频放进代码仓库或 `public/`。
+分享页放在 `app/(sharing)/s/<id>/page.tsx`。`/me`、`/career` 与分享页默认请求搜索引擎不收录。**入口隔离与不收录不是访问控制**。知道路径的人仍能打开页面，公开仓库及 `public/` 下的文件也可直接读取。不要在这里存放私密文件、密钥或大型音视频。
 
 ## 验证与发布
 
-1. `npm run lint` 和 `npm run build` 通过后，运行 `npm run start` 验证生产构建（先关闭占用同一端口的开发服务）。
-2. 桌面和手机检查：首页导航、精选、联系方式、创作目录、文章锚点、研究弹窗、职业筛选、实验室外链。检查旧 `/others/travel/` 跳回 `/#work`。新增产品需要验证直达、刷新、返回主站和样式隔离。
+1. 依次运行 `npm run lint`、`npm run build`、`npm test`。测试读取最新生产构建，检查重定向、页面和首屏脚本中的个人入口与联系方式。用 `npm run start -- -p 3100` 预览构建。
+2. 桌面和手机检查：根路径、旧旅游链接、产品分类、直达与刷新、逐层删路径、个人导航与联系方式、职业锚点与研究弹窗、文章目录。核对产品和分享预览中无个人素材。
 3. 先预览并确认版本、变更清单及对外展示内容，再按授权发布。不要混入离线导出、压缩包或测试样例。发布后复查正式域名、分享预览和手机网络；异常时恢复上一份正常部署。

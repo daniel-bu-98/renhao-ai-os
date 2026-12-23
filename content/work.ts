@@ -5,9 +5,8 @@ type WorkInfo = {
   cover: `/${string}`;
 };
 
-export type Product = WorkInfo & { category: "产品"; href: `/apps/${string}` | `https://${string}` };
-type Project = Omit<WorkInfo, "cover"> & { category: "项目"; cover: WorkInfo["cover"] | null; href: string };
-export type Entry = Product | Project
+type Project = WorkInfo & { category: "项目"; href: string };
+export type Entry = Project
   | (WorkInfo & { category: "文章"; href: string })
   | (WorkInfo & { category: "研究"; href?: never });
 
@@ -20,52 +19,22 @@ export const dataEngine = {
   href: "/ai-data-engine",
 } satisfies Entry;
 
-const platform = {
-  category: "项目",
-  title: "AI 数据运营平台",
-  topic: "Operation Platform",
-  summary: "把需求、交付、成本和供应商协作放到同一套平台里。从需求分析到上线，开发投入约 2 人月。",
-  cover: "/operation-platform.webp",
-  href: "https://ai-data-operation-platform-demo.vercel.app",
-} satisfies Entry;
-
-const spatialPrior = {
-  category: "研究",
-  title: "用空间先验挖掘驾驶场景",
-  topic: "GIS / Data Mining",
-  summary: "从路网结构和空间关系入手，缩小自动驾驶长尾场景的搜索范围。",
-  cover: "/research/scenario-mining-spatial-prior-knowledge.png",
-} satisfies Entry;
-
-const mapData = {
-  category: "研究",
-  title: "导航地图数据如何生产",
-  topic: "Map Data",
-  summary: "从导航电子地图的生产经验出发，梳理生产策略、核心技术与关键指标。",
-  cover: "/research/navigation-data-production.png",
-} satisfies Entry;
-
-const trafficLight = {
-  category: "研究",
-  title: "新加坡街道的交通灯检测",
-  topic: "Computer Vision",
-  summary: "在 YOLOv5m 的推理环节引入路网先验知识，交通灯检测准确率提高了 3%。",
-  cover: "/research/singapore-traffic-light-detection.png",
-} satisfies Entry;
-
-const skillsLibrary = {
-  category: "项目",
-  title: "AI 数据运营技能库",
-  topic: "AI Workflow",
-  summary: "将项目管理、数据运营和知识管理中的常用流程整理成可复用的提示词、助手和工作流。",
-  cover: null,
-  href: "https://chatgpt.com/g/g-6a4b21c4ac048191abd04e3319b33045-rule-format-configuration-copilot",
-} satisfies Entry;
-
-// Publishing an entry in a section does not feature it or add it to the resume.
-export const products: Product[] = [];
-export const experiments: Project[] = [platform, skillsLibrary];
 export const articles = [dataEngine];
-export const research = [spatialPrior, mapData, trafficLight];
-export const featured = [dataEngine, platform, spatialPrior];
-export const careerWork = [dataEngine, platform, spatialPrior, mapData, trafficLight, skillsLibrary];
+export const experiments: Project[] = [];
+
+export const research: Entry[] = [
+  {
+    category: "研究",
+    title: "用空间先验规划自动驾驶场景采集",
+    topic: "德国、瑞典 · 2025–2026",
+    summary: "结合路网拓扑与历史图像，预测高价值场景的分布，再据此规划采集路线。在德国和瑞典的部分区域进行了小规模实验。",
+    cover: "/research/scenario-mining-spatial-prior-knowledge.png",
+  },
+  {
+    category: "研究",
+    title: "用路网信息减少交通灯误检",
+    topic: "新加坡 · 2023–2024",
+    summary: "以路口和人行横道的位置过滤 YOLOv5m 的检测结果。实验中，精确率从 73.0% 升至 75.5%，召回率从 73.3% 升至 74.8%，F1 从 73.1% 升至 75.1%。",
+    cover: "/research/singapore-traffic-light-detection.png",
+  },
+];

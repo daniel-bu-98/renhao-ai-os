@@ -76,7 +76,7 @@ function drawPath(ctx: CanvasRenderingContext2D, points: Point[], mobile: boolea
   ctx.stroke();
   ctx.font = `600 ${mobile ? 10 : 12}px ui-monospace, Menlo, monospace`;
   ctx.textBaseline = "middle";
-  for (const [i, label] of ["GIS", "AI DATA", "E2E"].entries()) {
+  for (const [i, label] of ["IDEAS", "CREATE", "LIFE"].entries()) {
     const { x, y } = points[[90, 180, 360][i]];
     const line = mobile ? 22 : 42;
     ctx.strokeStyle = "#243753";
