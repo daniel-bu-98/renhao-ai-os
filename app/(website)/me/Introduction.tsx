@@ -20,8 +20,9 @@ export default function Introduction() {
     <main className="hero">
       <Terrain english={english} />
       <div className="wrap intro">
-        <h1>{english ? "Renhao Bu" : "卜仁豪"}<span>.</span></h1>
-        <p>{english ? "What comes next?" : "接下来，会是什么？"}</p>
+        <span className="byline">{english ? "Renhao Bu" : "卜仁豪"}</span>
+        <h1>{english ? "The world is still unfolding" : "世界，仍在展开"}<span>{english ? "." : "。"}</span></h1>
+        <p>{english ? "Building AI products for everyday life." : "用 AI，创造新的生活与工作方式。"}</p>
       </div>
     </main>
   );

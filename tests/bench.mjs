@@ -31,7 +31,7 @@ async function sample(browser, path, desktop) {
     if (path === '/me') {
       for (let i = 0; i < 10; i++) {
         await page.locator('.motion').click();
-        await page.waitForFunction(paused => document.querySelector('.motion').title.includes(paused ? '播放' : '暂停'), i % 2 === 0);
+        await page.waitForFunction(paused => document.querySelector('.terrain').dataset.paused === String(paused), i % 2 === 0);
       }
       await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
       result.toggle10TaskMs = Math.round(((await metrics()).TaskDuration - start.TaskDuration) * 1000);

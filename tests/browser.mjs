@@ -42,29 +42,43 @@ async function website(browser, width) {
   const sections = page.getByRole("navigation", { name: "Explore" });
   assert.ok(await sections.isVisible());
   assert.deepEqual(await sections.getByRole("link").allTextContents(), ["Products", "Studio", "Work", "Contact"]);
-  assert.equal(await page.locator('.intro h1').textContent(), 'Renhao Bu.');
-  assert.equal(await page.locator('.intro p').textContent(), 'What comes next?');
-  assert.equal(await page.locator('.intro img').count(), 0);
+  assert.equal(await page.locator('.intro .byline').textContent(), 'Renhao Bu');
+  assert.equal(await page.locator('.intro h1').textContent(), 'The world is still unfolding.');
+  assert.equal(await page.locator('.intro p').textContent(), 'Building AI products for everyday life.');
+  assert.equal(await page.locator('.intro img, .intro a').count(), 0);
+  assert.doesNotMatch(await page.locator('main').innerText(), /Tune In|Now building/i);
   assert.ok(await page.evaluate(() => document.documentElement.scrollHeight <= innerHeight + 1));
   assert.equal(await page.locator('a[href="/blog"]').count(), 0);
-  const marker = page.locator(".terrain svg");
-  const position = () => marker.evaluate(el => {
-    const { x, y } = el.getBoundingClientRect();
-    return [x, y];
+  const terrain = page.locator(".terrain canvas");
+  assert.ok(await terrain.evaluate(el => el.getBoundingClientRect().height <= innerHeight * .25));
+  const snapshot = () => terrain.evaluate(el => {
+    const sample = document.createElement("canvas");
+    sample.width = 120;
+    sample.height = 60;
+    sample.getContext("2d").drawImage(el, 0, 0, sample.width, sample.height);
+    return sample.toDataURL();
   });
   const moving = async () => {
-    const [x, y] = await position();
-    await page.waitForTimeout(200);
-    const [nextX, nextY] = await position();
-    return Math.hypot(nextX - x, nextY - y) > 0.5;
+    const before = await snapshot();
+    await page.waitForTimeout(300);
+    return await snapshot() !== before;
   };
   assert.equal(await moving(), !reduced);
   await page.locator(".motion").click();
   await page.waitForTimeout(100);
   assert.equal(await moving(), reduced);
-  assert.ok(await page.locator(".terrain canvas").evaluate(el => {
+  assert.ok(await terrain.evaluate(el => {
     const pixels = el.getContext("2d").getImageData(0, 0, el.width, el.height).data;
-    return pixels.some((v, i) => i % 4 === 3 && v > 128);
+    const bounds = el.getBoundingClientRect();
+    const copyBottom = document.querySelector(".intro p").getBoundingClientRect().bottom;
+    let blue = 0, orange = 0;
+    for (let i = 0; i < pixels.length; i += 4) {
+      if (pixels[i + 3] < 100) continue;
+      if (bounds.top + Math.floor(i / 4 / el.width) * bounds.height / el.height < copyBottom) return false;
+      if (pixels[i + 2] - pixels[i] > 70) blue++;
+      if (pixels[i] - pixels[i + 2] > 120) orange++;
+    }
+    return blue > 1000 && orange > 100;
   }));
   await sections.getByRole("link", { name: "Contact" }).click();
   await page.waitForURL(base + "/contact");
@@ -77,10 +91,13 @@ async function website(browser, width) {
   await page.getByRole("link", { name: "Renhao Bu" }).click();
   await page.waitForURL(base + "/me");
   const chinese = page.getByRole("navigation", { name: "个人空间" });
+  assert.equal(await page.locator(".intro .byline").textContent(), "卜仁豪");
+  assert.equal(await page.locator(".intro h1").textContent(), "世界，仍在展开。");
+  assert.equal(await page.locator(".intro p").textContent(), "用 AI，创造新的生活与工作方式。");
   assert.deepEqual(await chinese.getByRole("link").allTextContents(), ["产品", "实验室", "职业", "联系"]);
   if (width === 390) await page.setViewportSize({ width: 375, height: 667 });
   assert.ok(await page.locator(".intro h1").evaluate(el =>
-    el.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight) + 1), "Keep the Chinese name on one line");
+    el.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight) + 1), "Keep the Chinese headline on one line");
   if (width === 390) await page.setViewportSize({ width, height: 844 });
   await chinese.getByRole("link", { name: "产品" }).click();
   await page.waitForURL(base + "/apps");
