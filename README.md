@@ -14,10 +14,10 @@
 | `/blog`、`/ai-data-engine` | `app/(website)/` | 创作目录与原有文章。正文在 `content/articles/`，文章仅返回创作目录。 |
 | `/apps`、`/apps/<slug>` | `app/(products)/apps/` | 独立产品目录与应用，条目在 `content/products.ts`，空目录仍可访问。 |
 | `/apps/poker` | `app/(products)/apps/poker/` | River Club，2 至 9 人私人娱乐桌，不提供公开房间列表或筹码兑换。 |
-| `/lab`、`/lab/<slug>` | `app/(lab)/lab/` | 工具、演示和实验，在 `content/work.ts` 的 `experiments` 登记。 |
+| `/lab` | `app/(lab)/lab/` | 自进化工作室，展示品牌标志和随滚动生长的理念树。 |
 | `/s/<id>` | `app/(sharing)/s/` | 预留分享页，不在导航中展示，没有上传服务。 |
 
-根布局只管理文档和域名。主页面共用 `Surface` 顶栏，个人与职业页使用 `PersonalFrame`，创作与实验室使用 `Publication`。产品详情和分享页保持独立，不引入个人导航、头像、联系组件或履历数据。各模块一起构建发布，并非独立部署。
+根布局只管理文档和域名。主页面共用 `Surface` 顶栏，个人与职业页使用 `PersonalFrame`，创作使用 `Publication`，工作室直接使用 `Surface`。产品详情和分享页保持独立，不引入个人导航、头像、联系组件或履历数据。各模块一起构建发布，并非独立部署。
 
 从 `/me` 进入后，左上角侧边栏（`⌘K` / `Ctrl+K`）可切换模块。只有 `/me` 提供完整目录，保存在当前标签页的 `sessionStorage`，选择「隐藏跨页入口」可清除。直接访问公开链接时仅提供本模块的快捷入口或章节。此功能不用于鉴权。
 

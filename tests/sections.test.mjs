@@ -26,7 +26,7 @@ test("the personal and career pages are unlisted and only the personal page link
 });
 
 test("the sidebar exposes the full directory only on the personal page, with working in-page links elsewhere", () => {
-  for (const route of ["me", "career", "apps", "blog", "ai-data-engine"]) {
+  for (const route of ["me", "career", "apps", "blog", "ai-data-engine", "lab"]) {
     const html = read(join(pages, `${route}.html`));
     const drawer = html.match(/<dialog\b[^>]*id="module-drawer"[^>]*>(.*?)<\/dialog>/s)?.[1];
     assert.ok(drawer, `Missing sidebar on ${route}`);
@@ -36,6 +36,7 @@ test("the sidebar exposes the full directory only on the personal page, with wor
     }
     if (route === "me") assert.deepEqual(links, ["#top", "/career", "/apps", "/blog", "/lab"]);
     if (route === "career") assert.ok(links.includes("#experience"));
+    if (route === "lab") assert.deepEqual(links, ["#top", "#growth"]);
     if (route === "ai-data-engine") assert.ok(links.includes("#chapter-1"));
     if (route === "apps") assert.deepEqual(links, ["#top", "/apps/poker"]);
   }

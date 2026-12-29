@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, BookOpen, BriefcaseBusiness, Camera, FlaskConical, LayoutGrid } from "lucide-react";
+import { ArrowDown, ArrowUpRight, BookOpen, BriefcaseBusiness, Camera, LayoutGrid, Orbit } from "lucide-react";
 import PersonalFrame from "@/components/site/PersonalFrame";
 import { siteMetadata } from "@/config/site";
 import { spaces } from "@/config/navigation";
@@ -11,7 +11,7 @@ export const metadata = siteMetadata(
   { icon: "/personal.svg", image: "/profile/bu-renhao.jpg", unlisted: true },
 );
 
-const icons = { "/career": BriefcaseBusiness, "/apps": LayoutGrid, "/blog": BookOpen, "/lab": FlaskConical };
+const icons = { "/career": BriefcaseBusiness, "/apps": LayoutGrid, "/blog": BookOpen, "/lab": Orbit };
 
 export default function PersonalPage() {
   return (

@@ -1,4 +1,4 @@
-import { ArrowUp, BookOpen, FlaskConical } from "lucide-react";
+import { ArrowUp, BookOpen, Orbit } from "lucide-react";
 import { lab, writing, type NavLink } from "@/config/navigation";
 import { articles, experiments } from "@/content/work";
 import Surface from "./Surface";
@@ -34,12 +34,12 @@ type PublicationProps = {
 };
 
 export function Publication({ section, chapters, children }: PublicationProps) {
-  const name = section === "blog" ? "Writing" : "Lab";
+  const name = section === "blog" ? "Writing" : "Studio";
   const entries = section === "blog" ? articles : experiments;
   return (
     <Surface section={section === "blog" ? writing : lab}
       shortcuts={chapters ?? entries.map(({ href, title }) => ({ href, label: title }))}
-      brand={<>{section === "blog" ? <BookOpen /> : <FlaskConical />} {name}</>}>
+      brand={<>{section === "blog" ? <BookOpen /> : <Orbit />} {name}</>}>
       <SiteFrame name={name}>{children}</SiteFrame>
     </Surface>
   );

@@ -83,6 +83,23 @@ async function website(browser, width) {
   await drawer(page);
   await page.click('#module-drawer a[href="/lab"]');
   await page.waitForURL(base + "/lab");
+  await layout(page);
+  assert.equal(await page.locator("h1").textContent(), "Self-Evolving Product Studio.");
+  await page.click('main a[href="#growth"]');
+  await page.waitForFunction(() => Math.abs(document.getElementById("growth").getBoundingClientRect().top) < 1);
+  const treePixels = () => page.locator("#growth canvas").evaluate(el => {
+    const data = el.getContext("2d").getImageData(0, 0, el.width, el.height).data;
+    let filled = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 128) filled++;
+    return filled;
+  });
+  const sprout = await treePixels();
+  assert.ok(sprout > 0);
+  await button(page, "下一次，不从零开始。").click();
+  await page.locator('#growth nav button:last-child[aria-current="step"]').waitFor();
+  assert.ok(await treePixels() > sprout * 5);
+  await page.click('footer a[href="#top"]');
+  await page.waitForFunction(() => scrollY === 0);
   await drawer(page);
   await button(page, "隐藏跨页入口").click();
   await route(page, "/apps");

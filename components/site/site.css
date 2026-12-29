@@ -189,7 +189,10 @@ body:has(.site-shell dialog[open]) { overflow: hidden; }
   @media (max-width: 1000px) {
     .intro h1 { font-size: 62px; }
     .skills { grid-template-columns: repeat(2,minmax(0,1fr)); }
-    .spaces > * { padding-inline: 9%; }
+  }
+  @media (min-width: 801px) and (max-width: 1120px) {
+    .spaces > * { padding-inline: 7%; }
+    .spaces strong { font-size: 16px; }
   }
   @media (max-width: 800px) {
     .catalog { padding-block: 36px 48px; }
