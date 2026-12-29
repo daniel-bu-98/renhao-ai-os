@@ -94,6 +94,17 @@
   background: var(--line);
   margin-right: 10px;
 }
+.sections { display: flex; align-items: center; gap: 32px; margin-right: 12px; }
+.sections a { display: flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 510; white-space: nowrap; }
+.sections a[aria-current], .sections a:hover { color: var(--blue); }
+.header .language { font-size: 13px; font-weight: 580; margin-right: -10px; }
+.bar[data-home="true"] .trigger, .bar[data-home="true"] .brand::before { display: none; }
+.header:has(.bar[data-home="true"]) { box-shadow: none; background: var(--background); --wrap: min(1320px, 90%); }
+.bar[data-home="true"] .brand { min-width: 44px; min-height: 44px; }
+.bar[data-home="true"] .brand img { width: 36px; height: 36px; }
+@media (min-width: 801px) {
+  .surface:has(.bar[data-home="true"]) { --header: 84px; }
+}
 .chapters { display: flex; gap: 24px; margin-right: 16px; }
 .chapters a, .header .contact { font-size: 14px; font-weight: 500; padding-block: 10px; }
 .chapters a:hover { color: var(--blue); }
@@ -171,7 +182,7 @@ html:has(.drawer[open]) { overflow: hidden; }
 }
 @keyframes reveal { from { transform: translateX(-100%); } }
 @keyframes dim { from { opacity: 0; } }
-@media (max-width: 960px) {
+@media (max-width: 1020px) {
   .chapters { display: none; }
 }
 @media (max-width: 800px) {
@@ -180,6 +191,16 @@ html:has(.drawer[open]) { overflow: hidden; }
   .brand { font-size: 18px; gap: 8px; }
   .brand img { width: 23px; height: 23px; }
   .trigger ~ .brand::before { margin-right: 6px; }
+  .sections { gap: 22px; margin-right: 4px; }
+  .header .language { margin-right: -5px; }
+}
+@media (max-width: 700px) {
+  .surface:has(.bar[data-home="true"]) { --header: 100px; }
+  .bar[data-home="true"] { flex-wrap: wrap; row-gap: 0; align-content: start; }
+  .bar[data-home="true"] .brand { height: 56px; }
+  .sections { display: none; }
+  .bar[data-home="true"] .sections { display: flex; order: 1; width: 100%; margin: 0; gap: 0; justify-content: space-between; }
+  .sections a { font-size: 14px; }
 }
 @media (max-width: 620px) {
   .surface { --wrap: calc(100% - 40px); }

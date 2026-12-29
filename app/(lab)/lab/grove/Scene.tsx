@@ -91,10 +91,10 @@ export function Emblem() {
 }
 
 const chapters = [
-  { label: "定义", at: 0, title: "Define", text: "战略决定做什么，审美决定留下什么。" },
-  { label: "探索", at: .37, title: "Explore", text: "让 AI 自主构思，做出不同版本。" },
-  { label: "迭代", at: .69, title: "Iterate", text: "AI 根据真实反馈，验证并改进产品。" },
-  { label: "进化", at: 1, title: "Evolve", text: "AI 也在改进自己做产品的方法。" },
+  { label: "定义", at: 0, title: "Define", text: "方向决定做什么，审美决定留下什么。", en: "Direction shapes the brief. Taste shapes what stays." },
+  { label: "探索", at: .37, title: "Explore", text: "让 AI 把不同的想法做成原型。", en: "AI turns competing ideas into prototypes." },
+  { label: "迭代", at: .69, title: "Iterate", text: "让真实使用中的反馈，决定下一次改动。", en: "Real use reveals what to change next." },
+  { label: "进化", at: 1, title: "Evolve", text: "产品在更新，AI 创造产品的方法也在更新。", en: "AI learns to improve the process itself." },
 ];
 
 // The leaf that leaves the crown becomes the first fold of the studio mark.
@@ -133,7 +133,7 @@ function travel(root: HTMLElement) {
   return root.offsetHeight - root.firstElementChild!.clientHeight;
 }
 
-export function GrowingTree() {
+export function GrowingTree({ english }: { english: boolean }) {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [active, setActive] = useState(0);
@@ -223,23 +223,24 @@ export function GrowingTree() {
     const root = section.current!;
     window.scrollTo({ top: root.offsetTop + chapters[i].at * travel(root), behavior: reduced ? "instant" : "smooth" });
   }
-  const action = playing ? "暂停生长" : finished ? "重新播放" : "播放生长过程";
+  const action = english ? (playing ? "Pause growth" : finished ? "Replay" : "Play growth")
+    : (playing ? "暂停生长" : finished ? "重新播放" : "播放生长过程");
   return (
-    <section ref={section} className={s.growth} id="growth" aria-label="工作室理念">
+    <section ref={section} className={s.growth} id="growth" aria-label={english ? "Creative process" : "创作过程"}>
       <div className={s.stage}>
         <div className={s.copy} aria-live="polite">
-          {chapters.map(({ title, text }, i) => (
+          {chapters.map(({ title, text, en }, i) => (
             <div key={title} aria-hidden={active !== i}>
               <h2 lang="en">{title}<span>.</span></h2>
-              <p>{text}</p>
+              <p>{english ? en : text}</p>
             </div>
           ))}
         </div>
-        <canvas ref={canvas} role="img" aria-label="幼苗分枝成树，一片叶子飘落，展开成新的工作室标志" />
+        <canvas ref={canvas} role="img" aria-label={english ? "A tree grows and a falling leaf unfolds into the studio mark" : "幼苗分枝成树，一片叶子飘落，展开成新的工作室标志"} />
         <div className={s.bar}>
-          <nav aria-label="生长阶段">
+          <nav aria-label={english ? "Growth stages" : "生长阶段"}>
             {chapters.map(({ title, label }, i) => (
-              <button key={title} aria-label={label} title={label} aria-current={active === i ? "step" : undefined} onClick={() => jump(i)} />
+              <button key={title} aria-label={english ? title : label} title={english ? title : label} aria-current={active === i ? "step" : undefined} onClick={() => jump(i)} />
             ))}
           </nav>
           {!reduced && <button title={action} aria-label={action} onClick={() => setPlaying(!playing)}>

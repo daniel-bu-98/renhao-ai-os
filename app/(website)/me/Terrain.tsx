@@ -6,37 +6,33 @@ import { useEffect, useRef, useState } from "react";
 // Each row is a dotted profile of the same terrain, from the horizon forward.
 function profile(x: number, depth: number) {
   const peak = (center: number, width: number) => Math.exp(-(((x - center) / width) ** 2));
-  const ridges = 0.27 * peak(0.77 - depth * 0.21, 0.113)
-    + 0.15 * peak(0.58 + depth * 0.07, 0.09)
-    + 0.23 * peak(1.01 - depth * 0.085, 0.1);
-  const ripple = Math.sin(25 * x + depth * 6) * 0.025 + Math.sin(11 * x - depth * 7) * 0.042
-    + Math.sin(42 * x - depth * 6) * 0.013;
-  return 0.46 + 0.72 * depth - ridges * (1 - 0.68 * depth) + ripple
-    - 0.15 * peak(0.94, 0.23) * Math.sin(7 * depth - 2.3)
-    + 0.42 * peak(0.17, 0.34);
+  const ridges = .38 * peak(.1 + depth * .23, .14) + .46 * peak(.84 - depth * .24, .12)
+    + .28 * peak(1.04 - depth * .08, .1);
+  const ripple = .04 * Math.sin(24 * x + depth * 6) + .065 * Math.sin(13 * x - depth * 8)
+    + .018 * Math.sin(47 * x + depth * 5);
+  return .55 + .73 * depth - ridges * (1 - depth * .52) + ripple;
 }
 
 function drawTerrain(ctx: CanvasRenderingContext2D, w: number, h: number, mobile: boolean) {
-  const rows = mobile ? 84 : 115;
+  const rows = mobile ? 65 : 108;
   for (let row = 0; row < rows; row++) {
     const depth = row / rows;
-    const spacing = (mobile ? 2.8 : 3.6) + 3.1 * depth;
-    const size = (mobile ? 1.08 : 1.32) + depth * 0.8;
+    const spacing = (mobile ? 3.2 : 4) + 3.6 * depth;
+    const size = (mobile ? 1.1 : 1.35) + depth * 1.15;
     const bold = row % 8 === 0;
-    ctx.fillStyle = depth < 0.13 ? "#6297e6" : "#1759d6";
+    ctx.fillStyle = "#155ce5";
     ctx.beginPath();
     for (let column = 0; column * spacing < w + spacing; column++) {
       const x = column * spacing;
-      const rel = mobile ? 0.425 + x / w * 0.615 : x / w;
+      const rel = x / w;
       const y = profile(rel, depth) * h;
       if (bold) ctx.lineTo(x, y);
-      const strength = Math.max(0, Math.min(1, (rel - 0.33) * 3.8 + depth * 0.56));
       const slope = (profile(rel + 0.002, depth) - profile(rel - 0.002, depth)) * 145;
-      ctx.globalAlpha = strength * (0.48 + 0.3 * Math.tanh(slope) + 0.14 * depth);
+      ctx.globalAlpha = (.5 + .29 * Math.tanh(slope) + .18 * depth) * Math.min(1, .42 + depth * 3);
       ctx.fillRect(x, y, size, size);
     }
     if (bold) {
-      ctx.globalAlpha = 0.14;
+      ctx.globalAlpha = 0.1;
       ctx.strokeStyle = "#4084e6";
       ctx.lineWidth = 0.8;
       ctx.stroke();
@@ -47,46 +43,21 @@ function drawTerrain(ctx: CanvasRenderingContext2D, w: number, h: number, mobile
 
 // The static canvas and the moving arrow use the same cubic path in CSS pixels.
 function drawPath(ctx: CanvasRenderingContext2D, w: number, h: number, mobile: boolean) {
-  const point = (x: number, y: number) => [(mobile ? (x - 0.425) / 0.615 : x) * w, y * h];
-  const ideas = point(0.655, 0.795), create = point(0.581, 0.56), life = point(0.776, 0.241);
-  const d = `M${point(0.37, 1.05)} C${point(0.465, 0.81)} ${point(0.58, 0.91)} ${ideas}
-    C${point(0.765, 0.63)} ${point(0.469, 0.712)} ${create}
-    C${point(0.636, 0.48)} ${point(0.789, 0.69)} ${point(0.848, 0.533)}
-    C${point(0.9, 0.395)} ${point(0.685, 0.41)} ${life}`.replaceAll("\n", " ");
+  const point = (x: number, y: number) => [x * w, y * h];
+  const d = `M${point(-.03, .53)} C${point(.15, .38)} ${point(.22, .88)} ${point(.42, .81)}
+    S${point(.56, .96)} ${point(.69, .66)}
+    S${point(.78, .22)} ${point(1.03, .47)}`.replaceAll("\n", " ");
   const path = new Path2D(d);
   ctx.strokeStyle = "#ffffff";
   ctx.lineWidth = mobile ? 5 : 7;
   ctx.stroke(path);
   ctx.strokeStyle = "#ff582d";
-  ctx.lineWidth = mobile ? 2 : 3;
+  ctx.lineWidth = mobile ? 1.6 : 2.3;
   ctx.stroke(path);
-  ctx.font = `600 ${mobile ? 10 : 12}px ui-monospace, Menlo, monospace`;
-  ctx.textBaseline = "middle";
-  for (const [label, [x, y]] of Object.entries({ IDEAS: ideas, CREATE: create, LIFE: life })) {
-    const line = mobile ? 22 : 42;
-    ctx.strokeStyle = "#243753";
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(x, y);
-    ctx.lineTo(x, y - line);
-    ctx.lineTo(x + 8, y - line);
-    ctx.stroke();
-    ctx.fillStyle = "#152b46";
-    ctx.beginPath();
-    ctx.arc(x, y, mobile ? 4.5 : 6, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = "#fff";
-    ctx.lineWidth = 2.5;
-    ctx.stroke();
-    ctx.lineWidth = 4;
-    ctx.strokeStyle = "#f8fbff";
-    ctx.strokeText(label, x + 12, y - line);
-    ctx.fillText(label, x + 12, y - line);
-  }
   return d;
 }
 
-export default function Terrain() {
+export default function Terrain({ english }: { english: boolean }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const arrow = useRef<SVGSVGElement>(null);
   const [paused, setPaused] = useState<boolean | null>(null);
@@ -121,10 +92,10 @@ export default function Terrain() {
       observer.disconnect();
     };
   }, []);
-  const label = paused ? "播放轨迹动画" : "暂停轨迹动画";
+  const label = english ? (paused ? "Play animation" : "Pause animation") : (paused ? "播放轨迹动画" : "暂停轨迹动画");
   return (
     <>
-      <div className="terrain" aria-hidden="true">
+      <div className="terrain" aria-hidden="true" data-paused={paused !== false}>
         <canvas ref={canvas} />
         <svg ref={arrow} data-paused={paused !== false} width="28" height="28" viewBox="-14 -14 28 28">
           <path d="M11 0 L-8 -7 L-5 0 L-8 7 Z" stroke="white" strokeWidth="4" strokeLinejoin="round" fill="#ff5224" paintOrder="stroke" />

@@ -22,7 +22,7 @@ export const dataEngine = {
 export const articles = [dataEngine];
 export const experiments: Project[] = [];
 
-export const research: Entry[] = [
+export const research: Extract<Entry, { category: "研究" }>[] = [
   {
     category: "研究",
     title: "用空间先验规划自动驾驶场景采集",
@@ -36,5 +36,20 @@ export const research: Entry[] = [
     topic: "新加坡 · 2023–2024",
     summary: "以路口和人行横道的位置过滤 YOLOv5m 的检测结果。实验中，精确率从 73.0% 升至 75.5%，召回率从 73.3% 升至 74.8%，F1 从 73.1% 升至 75.1%。",
     cover: "/research/singapore-traffic-light-detection.png",
+  },
+];
+
+export const researchEn: typeof research = [
+  {
+    ...research[0],
+    title: "Planning data collection with spatial priors",
+    topic: "Germany & Sweden · 2025–2026",
+    summary: "I combined road topology with historical imagery to predict where valuable driving scenarios might occur, then tested route planning on a small scale in Germany and Sweden.",
+  },
+  {
+    ...research[1],
+    title: "Reducing false traffic light detections with road maps",
+    topic: "Singapore · 2023–2024",
+    summary: "Filtering YOLOv5m detections by proximity to junctions and crosswalks raised precision from 73.0% to 75.5%, recall from 73.3% to 74.8% and F1 from 73.1% to 75.1% in the experiment.",
   },
 ];

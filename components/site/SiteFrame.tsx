@@ -6,11 +6,12 @@ import "./site.css";
 
 type FrameProps = {
   name: string;
+  backLabel?: string;
   contact?: React.ReactNode;
   children: React.ReactNode;
 };
 
-export function SiteFrame({ name, contact, children }: FrameProps) {
+export function SiteFrame({ name, contact, children, backLabel = "回到顶部" }: FrameProps) {
   return (
     <div className="site-shell">
       {children}
@@ -19,7 +20,7 @@ export function SiteFrame({ name, contact, children }: FrameProps) {
           {contact}
           <div className="colophon">
             <span>{name}</span>
-            <a href="#top">回到顶部 <ArrowUp size={16} /></a>
+            <a href="#top">{backLabel} <ArrowUp size={16} /></a>
           </div>
         </div>
       </footer>

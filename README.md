@@ -9,17 +9,18 @@
 | URL | 文件 | 用途 |
 | --- | --- | --- |
 | `/`、`/others/*` | `next.config.ts` | 临时重定向至 `/apps`，不返回个人首页。 |
-| `/me` | `app/(website)/me/` | 个人介绍、各模块入口及完整联系方式。`/life` 暂未开放。 |
-| `/career` | `app/(website)/career/` | 仅站内锚点及职业邮箱，精选履历在 `content/history.ts`，研究在 `content/work.ts`。 |
+| `/me` | `app/(website)/me/` | 一屏个人首页，提供产品、实验室、职业和联系四个入口。 |
+| `/contact` | `app/(website)/contact/` | 独立联系页，兼容旧入口 `/me#contact`。 |
+| `/career` | `app/(website)/career/` | 双语履历、代表项目、研究、教育和奖项。履历和项目在 `content/history.ts`，研究在 `content/work.ts`。 |
 | `/blog`、`/ai-data-engine` | `app/(website)/` | 创作目录与原有文章。正文在 `content/articles/`，文章仅返回创作目录。 |
-| `/apps`、`/apps/<slug>` | `app/(products)/apps/` | 独立产品目录与应用，条目在 `content/products.ts`，空目录仍可访问。 |
+| `/apps`、`/apps/<slug>` | `app/(products)/apps/` | 独立产品目录与应用，条目在 `content/products.ts`。仅展示筹备中的 Tune In 时，直接提供试听预览。 |
 | `/apps/poker` | `app/(products)/apps/poker/` | River Club，2 至 9 人私人娱乐桌，不提供公开房间列表或筹码兑换。 |
 | `/lab` | `app/(lab)/lab/` | 自进化工作室，展示品牌标志和随滚动生长的理念树。 |
 | `/s/<id>` | `app/(sharing)/s/` | 预留分享页，不在导航中展示，没有上传服务。 |
 
-根布局只管理文档和域名。主页面共用 `Surface` 顶栏，个人与职业页使用 `PersonalFrame`，创作使用 `Publication`，工作室直接使用 `Surface`。产品详情和分享页保持独立，不引入个人导航、头像、联系组件或履历数据。各模块一起构建发布，并非独立部署。
+根布局只管理文档和域名。主页面共用 `Surface` 顶栏，首页与联系页使用 `PersonalFrame`，职业页使用 `Resume`，创作使用 `Publication`。产品详情和分享页保持独立，不引入个人导航、头像、联系组件或履历数据。各模块一起构建发布，并非独立部署。
 
-从 `/me` 进入后，左上角侧边栏（`⌘K` / `Ctrl+K`）可切换模块。只有 `/me` 提供完整目录，保存在当前标签页的 `sessionStorage`，选择「隐藏跨页入口」可清除。直接访问公开链接时仅提供本模块的快捷入口或章节。此功能不用于鉴权。
+`/me` 顶栏直接展示四个模块，进入子页后可用侧边栏（`⌘K` / `Ctrl+K`）切换。首页、联系、职业、实验室和跨页目录支持中英文切换，语言偏好保存在 `localStorage`。只有 `/me` 提供完整目录，保存在当前标签页的 `sessionStorage`，选择「隐藏跨页入口」可清除。直接访问公开链接时仅提供本模块的快捷入口或章节。此功能不用于鉴权。
 
 ## 接入一个产品
 
@@ -27,7 +28,7 @@
 2. 用 `siteMetadata("/apps/<slug>", 标题, 描述, { icon, image })` 设置产品自己的图标和分享图，不引用个人素材。仅外链产品无需新建站内页面。
 3. 在 `content/products.ts` 设置 `title`、`subtitle`、`category`、`cover` 和 `href`。`href: null` 只展示筹备状态。直达和刷新验证通过后再填 `/apps/<slug>` 或 HTTPS 外链。未打算公开的产品不要登记。
 
-分享页放在 `app/(sharing)/s/<id>/page.tsx`。`/me`、`/career` 与分享页默认请求搜索引擎不收录。**入口隔离与不收录不是访问控制**。知道路径的人仍能打开页面，公开仓库及 `public/` 下的文件也可直接读取。不要在这里存放私密文件、密钥或大型音视频。
+分享页放在 `app/(sharing)/s/<id>/page.tsx`。`/me`、`/contact`、`/career`、`/lab` 与分享页默认请求搜索引擎不收录。**入口隔离与不收录不是访问控制**。知道路径的人仍能打开页面，公开仓库及 `public/` 下的文件也可直接读取。不要在这里存放私密文件、密钥或大型音视频。
 
 ## River Club
 

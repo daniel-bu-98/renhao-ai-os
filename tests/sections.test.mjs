@@ -16,17 +16,35 @@ test("root and retired travel links go to the product directory", () => {
   }
 });
 
-test("the personal and career pages are unlisted and only the personal page links out to both spaces", () => {
+test("the homepage routes to independent sections without embedding their contents", () => {
   const personal = read(join(pages, "me.html"));
   const career = read(join(pages, "career.html"));
-  for (const html of [personal, career]) assert.ok(html.includes("noindex, nofollow"));
-  for (const path of ["/apps", "/career", "/blog", "/lab"]) assert.ok(personal.includes(`href="${path}"`));
-  assert.ok(!career.includes('href="/me'));
-  assert.ok(!personal.includes('id="experience"'));
+  const contact = read(join(pages, "contact.html"));
+  for (const html of [personal, career, contact]) assert.ok(html.includes("noindex, nofollow"));
+  for (const path of ["/apps", "/lab", "/career", "/contact"]) assert.ok(personal.includes(`href="${path}"`));
+  assert.doesNotMatch(personal, /href="\/blog|生活与兴趣|\/apps\/poker|Tune In|mailto:|feishu\.cn\/invitation|weixin:|id="experience"/);
+  for (const href of ["mailto:burenhao@gmail.com", "https://github.com/daniel-bu-98", "https://www.feishu.cn/invitation/", "weixin://"]) {
+    assert.ok(contact.includes(`href="${href}`), href);
+  }
+  assert.doesNotMatch(contact, /href="\/(me|lab|career|apps)"/);
+  assert.doesNotMatch(career, /href="\/(me|contact)"|feishu\.cn\/invitation|weixin:/);
+  assert.ok(career.includes("mailto:burenhao@gmail.com"));
+  assert.match(career, /href="\/ai-data-engine"/);
+  assert.match(career, /Mountain driving/);
+  assert.match(career, /AI-assisted scenario mining/);
+});
+
+test("the product preview stands alone while the former listings remain accessible by URL", () => {
+  const apps = read(join(pages, "apps.html"));
+  assert.match(apps, /Tune In/);
+  assert.match(apps, /即将推出/);
+  assert.match(apps, /<audio [^>]*src="\/apps\/tune-in-campus.mp3"/);
+  assert.doesNotMatch(apps, /<dialog|德州扑克|\/apps\/poker|\/blog|RSI|自进化/);
+  for (const route of ["apps/poker", "blog", "ai-data-engine"]) assert.ok(read(join(pages, `${route}.html`)));
 });
 
 test("the sidebar exposes the full directory only on the personal page, with working in-page links elsewhere", () => {
-  for (const route of ["me", "career", "apps", "blog", "ai-data-engine", "lab"]) {
+  for (const route of ["me", "career", "blog", "ai-data-engine", "lab"]) {
     const html = read(join(pages, `${route}.html`));
     const drawer = html.match(/<dialog\b[^>]*id="module-drawer"[^>]*>(.*?)<\/dialog>/s)?.[1];
     assert.ok(drawer, `Missing sidebar on ${route}`);
@@ -34,11 +52,10 @@ test("the sidebar exposes the full directory only on the personal page, with wor
     for (const href of links.filter(href => href.startsWith("#"))) {
       assert.ok(html.includes(`id="${href.slice(1)}"`), `${route}: ${href}`);
     }
-    if (route === "me") assert.deepEqual(links, ["#top", "/career", "/apps", "/blog", "/lab"]);
+    if (route === "me") assert.deepEqual(links, ["#top", "/apps", "/lab", "/career", "/contact"]);
     if (route === "career") assert.ok(links.includes("#experience"));
     if (route === "lab") assert.deepEqual(links, ["#top", "#growth", "#rsi"]);
     if (route === "ai-data-engine") assert.ok(links.includes("#chapter-1"));
-    if (route === "apps") assert.deepEqual(links, ["#top", "/apps/poker"]);
   }
 });
 
@@ -53,10 +70,10 @@ test("public sections exclude personal contacts, resume links and profile previe
     }
     assert.ok(files.length > 1, `No client scripts found for ${route}`);
     for (const content of files) {
-      const contact = /@gmail\.com|weixin:\/\/|feishu\.cn\/invitation|\/profile\/bu-renhao|\/opengraph-image\.png|["']\/(me|career)\\?["'#/?]/i;
+      const contact = /@gmail\.com|weixin:\/\/|feishu\.cn\/invitation|\/profile\/bu-renhao|\/opengraph-image\.png|["']\/(me|career|contact)\\?["'#/?]/i;
       assert.ok(!contact.test(content), `Personal content found in ${route}`);
       if (/^(apps|s)[./]/.test(route)) {
-        assert.ok(!/BU Renhao|卜仁豪|元戎启行|腾讯地图|理想汽车|博世/.test(content), `Identity found in ${route}`);
+        assert.ok(!/BU Renhao|Renhao Bu|卜仁豪|元戎启行|腾讯地图|理想汽车|博世/.test(content), `Identity found in ${route}`);
       }
     }
   }
