@@ -65,6 +65,8 @@ nav svg {width:19px;height:19px}
 .start .primary {min-width:188px;min-height:56px;border-radius:30px;font-size:18px;box-shadow:0 6px 14px #026f631e}
 .start .primary:hover {box-shadow:0 6px 18px #026f633d}
 .start span {font-size:14px;gap:6px;color:#405965}
+.start [data-action=resume] {min-height:44px;white-space:nowrap;gap:4px}
+.start [data-action=resume] span {color:inherit}
 .track {display:flex;width:282px;max-width:100%;gap:12px;margin-top:38px;color:#486267;font:600 13px/1.3 ui-monospace,monospace}
 .track span {display:flex;flex:1;gap:5px}
 .track i {height:3px;flex:1;background:currentColor;opacity:.25;border-radius:2px}
@@ -204,6 +206,7 @@ textarea {display:block;width:100%;resize:vertical;min-height:100px;margin:8px 0
   .start .primary {font-size:17px;min-height:52px;min-width:176px;background:#ffce94;color:#192833;box-shadow:none}
   .start .primary:hover {background:#ffdaae}
   .start span {font-size:13px;color:#fff3e7}
+  .start [data-action=resume]:hover {color:#ffce94}
   .track {width:100%;margin-top:19px;color:#fffbef;min-height:44px}
   .track i.current,.track i.done {color:#ffce94}
   .practice {background:#fffcf7;min-height:var(--screen)}

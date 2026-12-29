@@ -10,7 +10,7 @@ const photo = 'art/';
 const voice = new Audio(), take = new Audio();
 let progress;
 try {progress=restore(localStorage);} catch {progress=restore(null);}
-let page=progress.next, trail=[];
+let page=0, trail=[];
 const pad=n=>String(n).padStart(2,'0');
 const duration=seconds=>`${Math.floor(Math.round(seconds)/60)}:${pad(Math.round(seconds)%60)}`;
 let id, stage, line, selected, caption, speed, heard, notice, current='', recording, micPending=false, micToken=0, limit, blobUrl;
@@ -190,15 +190,14 @@ function scenery(who){
   return `<div class="scenery" aria-hidden="true"><picture><source media="(max-width: 700px), (max-aspect-ratio: 4/5)" srcset="${art}.webp"><img src="${art}-wide.webp" alt="" fetchpriority="high"></picture><img class="person" src="${photo}${who}-b2.webp" alt="" fetchpriority="high"></div>`;
 }
 function opening(){
-  const ch=chapter(), steps=progress.history[page];
-  const resume=steps.length&&!complete(steps);
-  const who=speaker(resume?lastTarget(steps):ch.id);
-  const action=complete(steps)?'再练一次':resume?'继续对话':page===0?'听听他说什么':page===1?'听 Alex 的语音':'开始对话';
-  return `<section class="hero ${ch.art}">${scenery(who)}
+  const ch=chapter(), next=progress.next, steps=progress.history[next];
+  const resume=!complete(steps) && (next>0 || steps.length);
+  return `<section class="hero ${ch.art}">${scenery(speaker(ch.id))}
     <div class="wrap"><div class="intro">
       <div class="eyebrow">${icon('MapPin',17)}上海校园 <i></i> ${ch.time}</div>
-      <h1>${ch.name}</h1><p>${resume?`${who} 还有话想对你说。`:ch.setup}</p>
-      <div class="start"><button class="primary" data-action="begin" data-value="${page}">${icon('Play',18,true)}${action}</button><span>${icon('Clock3',16)}约 ${page===1?1:2} 分钟</span></div>
+      <h1>${ch.name}</h1><p>${ch.setup}</p>
+      <div class="start"><button class="primary" data-action="begin" data-value="0" data-from-start>${icon('Play',18,true)}听听他说什么</button>
+        ${resume?button('resume',next?`继续第 ${next+1} 幕`:'继续对话','ArrowRight','forward'):`<span>${icon('Clock3',16)}约 2 分钟</span>`}</div>
       <button class="track" data-action="catalog" aria-label="故事目录，第 ${page+1} 幕，共 ${chapters.length} 幕">${pad(page+1)}<span>${chapters.map((_,i)=>`<i class="${page===i?'current':complete(progress.history[i])?'done':''}"></i>`).join('')}</span>${pad(chapters.length)} ${icon('ListMusic',18)}</button>
     </div></div></section>`;
 }
@@ -255,16 +254,17 @@ function enter(name){
   render();window.scrollTo(0,0);
   play(id+'-listen',true);
 }
-function home(index=progress.next){
+function home(){
   if(modal.open)dismiss();
-  stop();page=index;stage='home';speed=1;render();window.scrollTo(0,0);
+  stop();page=0;stage='home';speed=1;render();window.scrollTo(0,0);
 }
-function begin(index){
+function begin(index,fromStart=false){
   if(modal.open)dismiss();
   page=index;
   const steps=progress.history[page];
-  trail=complete(steps)?[]:steps.slice();
-  if(!complete(steps)){progress.next=page;persist();}
+  // Playing the opening alone must not move a saved bookmark.
+  trail=fromStart||complete(steps)?[]:steps.slice();
+  if(!fromStart&&!complete(steps)){progress.next=page;persist();}
   enter(lastTarget(trail)||initialTurn(page,progress.history));
 }
 $('header').innerHTML=`<div class="wrap"><button class="brand" data-action="home" title="回到首页"><b>${icon('AudioLines',24)}</b>遇见</button><span class="purpose">在故事里练英语听说</span><nav>${button('home','返回首页','ArrowLeft','return')}${button('catalog','故事目录','ListMusic')}${button('memory','我的记忆','BookOpen')}${button('feedback','反馈','MessageCircle')}</nav></div>`;
@@ -287,7 +287,8 @@ document.addEventListener('click',e=>{
     case 'close':dismiss();break;
     case 'home':home();break;
     case 'catalog':catalog();break;
-    case 'begin':begin(Number(value));break;
+    case 'begin':begin(Number(value),b.hasAttribute('data-from-start'));break;
+    case 'resume':begin(progress.next);break;
     case 'replay':play(id+'-'+line,true);break;
     case 'again':line=line==='listen'?'again':'listen';caption=0;render();play(id+'-'+line,true);break;
     case 'speed':speed=speed===1 ? .8 : speed===.8 ? 1.2 : 1;voice.defaultPlaybackRate=voice.playbackRate=speed;b.querySelector('span').textContent=speed+'×';b.title=b.ariaLabel=speed+'×';break;
@@ -300,8 +301,10 @@ document.addEventListener('click',e=>{
     case 'take':voice.pause();if(take.paused)take.play().catch(()=>notify('无法回听，请重新录音。'));else take.pause();break;
     case 'respond':{
       trail.push([id,selected]);
-      if(complete(trail)||!complete(progress.history[page]))progress.history[page]=trail.slice();
-      progress.next=complete(trail)?nextChapter(page,progress.history):page;
+      if(complete(trail)||!complete(progress.history[page])){
+        progress.history[page]=trail.slice();
+        progress.next=complete(trail)?nextChapter(page,progress.history):page;
+      }
       persist();enter(lastTarget(trail));break;
     }
   }
