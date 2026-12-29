@@ -28,7 +28,10 @@ test("the homepage routes to independent sections without embedding their conten
   }
   assert.doesNotMatch(contact, /href="\/(me|lab|career|apps)"/);
   assert.doesNotMatch(career, /href="\/(me|contact)"|feishu\.cn\/invitation|weixin:/);
-  assert.ok(career.includes("mailto:burenhao@gmail.com"));
+  // Cloudflare replaces the address with a text node, leaving trailing spaces in separate nodes.
+  for (const html of [career, contact]) {
+    assert.match(html, /href="mailto:burenhao@gmail\.com">burenhao@gmail\.com<svg/);
+  }
   assert.match(career, /href="\/ai-data-engine"/);
   assert.match(career, /Mountain driving/);
   assert.match(career, /AI-assisted scenario mining/);

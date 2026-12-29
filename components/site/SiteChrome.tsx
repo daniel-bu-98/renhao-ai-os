@@ -21,7 +21,7 @@ export function ContactDetails() {
   return (
     <main className="wrap contact-page">
       <h1>{english ? "Contact" : "联系"}<span>.</span></h1>
-      <a className="address" href="mailto:burenhao@gmail.com">burenhao@gmail.com <ArrowUpRight /></a>
+      <a className="address" href="mailto:burenhao@gmail.com">burenhao@gmail.com<ArrowUpRight /></a>
       <div className="networks">
         <a href="https://github.com/daniel-bu-98" target="_blank" rel="noreferrer">GitHub <ArrowUpRight size={16} /></a>
         <a href="https://www.feishu.cn/invitation/page/add_contact/?token=290hf233-b8d8-4275-97e8-d810b4084f0d&unique_id=aEyt6_MsojUxZK0GcxT_og==" target="_blank" rel="noreferrer">{english ? "Feishu" : "飞书"} <ArrowUpRight size={16} /></a>
