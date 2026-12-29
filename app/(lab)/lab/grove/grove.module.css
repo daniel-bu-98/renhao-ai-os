@@ -9,6 +9,7 @@ header:has(.byline) {
 @media (max-width: 420px) { .byline { display: none; } }
 .page {
   --edge: max(6%, (100% - 1200px) / 2);
+  --accent: #05776e;
   background: var(--background, white);
   color: var(--ink, #191a1d);
   font: 16px/1.5 -apple-system, BlinkMacSystemFont, "PingFang SC", Arial, sans-serif;
@@ -29,14 +30,14 @@ header:has(.byline) {
   }
   & a:hover, & button:hover { background-color: #0000000a; color: #0068bc; }
   & :focus-visible { outline: 3px solid #197cd3; outline-offset: 3px; }
-  & footer { display: flex; justify-content: space-between; align-items: center; padding: 22px var(--edge); color: #606469; font-size: 14px; }
+  & footer { display: flex; justify-content: space-between; align-items: center; padding: 22px var(--edge); color: #606469; font-size: 14px; border-top: 1px solid var(--line); }
   & footer a { margin-right: -10px; }
   & svg { stroke-width: 1.7; }
 }
 .identity {
   display: grid;
   grid-template-rows: 1fr 44px;
-  min-height: calc(82svh - var(--header, 0px));
+  min-height: calc(86svh - var(--header, 0px));
   padding: 0 var(--edge) clamp(26px, 4svh, 52px);
   text-align: center;
   & .down { align-self: end; justify-self: center; color: #505459; background: #f4f5f6; }
@@ -48,11 +49,12 @@ header:has(.byline) {
   & canvas { margin: 0 auto clamp(30px, 4.4svh, 54px); width: min(66%, 29svh, 300px); height: auto; aspect-ratio: 1; }
   & h1 { font-size: 72px; font-weight: 660; line-height: 1.07; text-wrap: balance; }
   & h1 span { white-space: nowrap; }
-  & p { margin-top: 22px; font-size: 22px; color: #64676b; text-wrap: balance; }
+  & p { margin-top: 24px; font-size: 22px; line-height: 1.6; color: var(--muted); text-wrap: balance; }
+  & p span { display: inline-block; }
 }
 .growth {
   background: #f5f7f8;
-  --travel: 245svh;
+  --travel: 210svh;
   &::after { content: ""; height: var(--travel); display: block; }
 }
 .stage {
@@ -62,7 +64,7 @@ header:has(.byline) {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   padding: clamp(36px, 8svh, 120px) 0 max(20px, 3svh, env(safe-area-inset-bottom));
-  & canvas { width: 100%; height: 100%; }
+  & canvas { width: 100%; height: 100%; min-height: 0; }
 }
 .copy {
   display: grid;
@@ -72,8 +74,9 @@ header:has(.byline) {
   margin-bottom: 2svh;
   & div { grid-area: 1 / 1; }
   & [aria-hidden="true"] { visibility: hidden; opacity: 0; }
-  & h2 { font-size: 48px; line-height: 1.28; font-weight: 620; text-wrap: balance; }
-  & p { font-size: 19px; color: #62686c; margin-top: 14px; text-wrap: balance; }
+  & h2 { font-size: 60px; line-height: 1.08; font-weight: 640; }
+  & h2 span { color: var(--accent); }
+  & p { font-size: 20px; line-height: 1.6; color: var(--muted); margin-top: 16px; text-wrap: balance; }
 }
 .bar {
   display: flex;
@@ -81,10 +84,9 @@ header:has(.byline) {
   justify-content: center;
   gap: 16px;
   & nav { display: flex; gap: 6px; }
-  & button { color: #485353; }
-  & nav button { width: 54px; border-radius: 4px; }
+  & nav button { width: 52px; border-radius: 4px; }
   & nav button:hover { background: none; }
-  & nav button::before {
+  & nav button::after {
     content: "";
     display: block;
     width: 100%;
@@ -92,9 +94,16 @@ header:has(.byline) {
     height: 3px;
     background: #d7dbdd;
   }
-  & nav button:hover::before { background: #919ba1; }
-  & nav [aria-current]::before { background: #303c40; }
-  & > button { background: #e7ebed; width: 36px; height: 36px; }
+  & nav button:hover::after { background: #919ba1; }
+  & nav [aria-current]::after { background: var(--accent); }
+  & > button { background: #e7ebed; width: 40px; height: 40px; color: var(--ink); }
+}
+.ending {
+  padding: clamp(92px, 16svh, 190px) var(--edge);
+  text-align: center;
+  & p { color: var(--accent); font-size: 16px; font-weight: 550; margin-bottom: 22px; }
+  & h2 { font-size: 44px; line-height: 1.4; font-weight: 610; text-wrap: balance; }
+  & h2 span { display: inline-block; }
 }
 @media (prefers-reduced-motion: no-preference) {
   html:has(.page) { scroll-behavior: smooth; }
@@ -105,7 +114,8 @@ header:has(.byline) {
 @media (max-width: 990px) {
   .title h1 { font-size: 45px; }
   .title p, .copy p { font-size: 18px; }
-  .copy h2 { font-size: 39px; }
+  .copy h2 { font-size: 52px; }
+  .ending h2 { font-size: 36px; }
 }
 @media (max-width: 780px) {
   .title h1 { font-size: 52px; }
@@ -113,21 +123,26 @@ header:has(.byline) {
   .title canvas { width: min(63%, 24svh, 235px); }
   .stage { padding-top: 9svh; }
   .copy { margin-bottom: 0; }
-  .copy h2 { font-size: 32px; }
-  .copy p { font-size: 17px; line-height: 1.7; margin: 12px auto 0; max-width: 330px; }
+  .copy h2 { font-size: 46px; }
+  .copy p { margin-top: 12px; }
+  .ending h2 { font-size: 32px; }
+  .ending p { font-size: 14px; margin-bottom: 16px; }
 }
 @media (max-width: 490px) {
   .title h1 { font-size: 41px; }
-  .title p { font-size: 17px; }
-  .copy h2 { font-size: 29px; }
-  .copy p { font-size: 16px; max-width: 270px; }
+  .title p, .copy p { font-size: 17px; }
+  .copy h2 { font-size: 42px; }
+  .bar nav button { width: 46px; }
+  .ending h2 { font-size: 28px; }
   .page footer { font-size: 13px; }
 }
 @media (max-width: 359px) {
   .title { padding-block: 22px 34px; }
   .title h1 { font-size: 34px; }
   .title p, .copy p { font-size: 15px; }
-  .copy h2 { font-size: 25px; }
+  .copy h2 { font-size: 36px; }
+  .bar nav button { width: 44px; }
+  .ending h2 { font-size: 24px; }
 }
 @media (max-height: 540px) {
   .identity { padding-block: 8px; }
@@ -137,16 +152,17 @@ header:has(.byline) {
   .title p { margin-top: 10px; font-size: 15px; }
   .title canvas { width: 24svh; margin-bottom: 14px; }
   .stage { height: 100dvh; padding: 12px 0 4px; }
-  .copy h2 { font-size: 23px; }
-  .copy p { margin: 5px auto 0; font-size: 14px; max-width: none; }
+  .copy h2 { font-size: 30px; }
+  .copy p { margin-top: 6px; font-size: 14px; }
   .bar nav button { height: 38px; }
   .copy { transform: none; }
 }
 [data-dark="true"] .page {
+  --accent: #60dac8;
   & .growth { background: var(--paper); }
-  & .title p, & .copy p, & footer { color: var(--muted); }
+  & footer { color: var(--muted); }
   & .down, & .bar > button { color: var(--ink); background: var(--control); }
   & a:hover, & button:hover { color: var(--blue); background: var(--control); }
-  & .bar nav button::before { background: #55595c; }
-  & .bar nav [aria-current]::before { background: var(--ink); }
+  & .bar nav button::after { background: #55595c; }
+  & .bar nav [aria-current]::after { background: var(--accent); }
 }

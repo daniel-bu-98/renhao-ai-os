@@ -12,17 +12,15 @@ function resize(canvas: HTMLCanvasElement) {
 }
 
 // A single folded leaf, repeated around a small open centre. The folds unfold once.
-function unfold(ctx: CanvasRenderingContext2D, time: number) {
-  const size = ctx.canvas.width;
-  ctx.clearRect(0, 0, size, size);
+function unfold(ctx: CanvasRenderingContext2D, time: number, size: number, seed = false) {
   ctx.save();
-  ctx.translate(size / 2, size / 2);
   ctx.scale(size / 300, size / 300);
   ctx.rotate(-.18);
   for (let i = 0; i < 7; i++) {
     ctx.rotate(Math.PI * 2 / 7);
     ctx.save();
-    const lift = ramp(0, 1480, time - i * 48);
+    const lift = seed && i === 0 ? 1 : ramp(0, 1480, time - i * 48);
+    if (seed && i > 0) ctx.globalAlpha *= lift;
     ctx.translate(0, -20);
     ctx.scale(.48 + .52 * lift, .43 + .57 * lift);
     const silk = ctx.createLinearGradient(-20, -8, 25, -119);
@@ -71,7 +69,11 @@ export function Emblem() {
     let frame = 0;
     const draw = () => {
       const elapsed = reduced.matches ? 1800 : performance.now() - start;
-      unfold(ctx, elapsed);
+      ctx.clearRect(0, 0, el.width, el.height);
+      ctx.save();
+      ctx.translate(el.width / 2, el.height / 2);
+      unfold(ctx, elapsed, el.width);
+      ctx.restore();
       if (elapsed < 1800) frame = requestAnimationFrame(draw);
     };
     const observer = new ResizeObserver(() => {
@@ -89,10 +91,43 @@ export function Emblem() {
 }
 
 const chapters = [
-  { title: "从一件小事开始。", text: "我和 AI 一起，做自己想用的学习工具。" },
-  { title: "让反馈决定方向。", text: "看人们怎么用它，留下真正有帮助的设计。" },
-  { title: "下一次，不从零开始。", text: "把验证过的方法带进新产品，再用新的结果修正它。" },
+  { label: "定义", at: 0, title: "Define", text: "战略决定做什么，审美决定留下什么。" },
+  { label: "探索", at: .37, title: "Explore", text: "让 AI 自主构思，做出不同版本。" },
+  { label: "迭代", at: .69, title: "Iterate", text: "AI 根据真实反馈，验证并改进产品。" },
+  { label: "进化", at: 1, title: "Evolve", text: "AI 也在改进自己做产品的方法。" },
 ];
+
+// The leaf that leaves the crown becomes the first fold of the studio mark.
+function drawCycle(ctx: CanvasRenderingContext2D, tree: ReturnType<typeof makeTree>, crown: HTMLCanvasElement, t: number) {
+  const { width, height } = ctx.canvas;
+  const fall = ramp(.72, .9, t);
+  const bloom = ramp(.84, .98, t);
+  if (t < .7) {
+    drawTree(ctx, tree, t / .7);
+  } else {
+    ctx.clearRect(0, 0, width, height);
+    if (fall < 1) {
+      // Fade the full canopy as one layer instead of repainting thousands of leaves.
+      if (crown.width !== width || crown.height !== height) {
+        crown.width = width;
+        crown.height = height;
+        drawTree(crown.getContext("2d")!, tree, 1);
+      }
+      ctx.save();
+      ctx.globalAlpha = 1 - ramp(.76, .9, t);
+      ctx.drawImage(crown, 0, 0);
+      ctx.restore();
+    }
+  }
+  if (t <= .66) return;
+  const size = Math.min(width, height);
+  ctx.save();
+  ctx.translate(width / 2 + size * (.29 * (1 - fall) + .1 * Math.sin(fall * Math.PI * 2)),
+    height / 2 + size * (.05 * (1 - fall) + .17 * Math.sin(fall * Math.PI)));
+  ctx.rotate(2.8 * (1 - fall));
+  unfold(ctx, bloom * 1800, size * (.2 * ramp(.66, .75, t) + .5 * bloom), true);
+  ctx.restore();
+}
 
 function travel(root: HTMLElement) {
   return root.offsetHeight - root.firstElementChild!.clientHeight;
@@ -121,14 +156,16 @@ export function GrowingTree() {
     const ctx = el.getContext("2d");
     if (!ctx) return;
     const tree = makeTree();
+    const crown = document.createElement("canvas");
+    crown.width = 0;
     let frame = 0, last = -1;
     const paint = () => {
       frame = 0;
       const top = root.getBoundingClientRect().top;
       const t = Math.min(1, Math.max(0, -top / travel(root)));
       progress.current = t;
-      const phase = t < .31 ? 0 : t < .71 ? 1 : 2;
-      const position = reduced ? phase / 2 : t;
+      const phase = Math.min(chapters.length - 1, Math.floor(t * chapters.length));
+      const position = reduced ? chapters[phase].at : t;
       const gap = Math.min(el.clientHeight * .28, 168);
       const offset = reduced ? 0 : gap * ramp(-innerHeight * .65, 0, -top) * (1 - ramp(0, .56, t));
       root.style.setProperty("--offset", `${offset}px`);
@@ -136,7 +173,7 @@ export function GrowingTree() {
       if (position === last) return;
       last = position;
       setActive(phase);
-      drawTree(ctx, tree, position);
+      drawCycle(ctx, tree, crown, position);
     };
     const schedule = () => { if (!frame) frame = requestAnimationFrame(paint); };
     const observer = new ResizeObserver(() => {
@@ -160,7 +197,7 @@ export function GrowingTree() {
     const from = progress.current >= .999 ? 0 : progress.current;
     let frame = 0;
     const advance = (now: number) => {
-      const t = Math.min(1, from + (now - start) / 13500);
+      const t = Math.min(1, from + (now - start) / (chapters.length * 4500));
       window.scrollTo({ top: root.offsetTop + t * travel(root), behavior: "instant" });
       if (t < 1) frame = requestAnimationFrame(advance);
       else setPlaying(false);
@@ -184,7 +221,7 @@ export function GrowingTree() {
   function jump(i: number) {
     setPlaying(false);
     const root = section.current!;
-    window.scrollTo({ top: root.offsetTop + i * .5 * travel(root), behavior: reduced ? "instant" : "smooth" });
+    window.scrollTo({ top: root.offsetTop + chapters[i].at * travel(root), behavior: reduced ? "instant" : "smooth" });
   }
   const action = playing ? "暂停生长" : finished ? "重新播放" : "播放生长过程";
   return (
@@ -192,14 +229,17 @@ export function GrowingTree() {
       <div className={s.stage}>
         <div className={s.copy} aria-live="polite">
           {chapters.map(({ title, text }, i) => (
-            <div key={title} aria-hidden={active !== i}><h2>{title}</h2><p>{text}</p></div>
+            <div key={title} aria-hidden={active !== i}>
+              <h2 lang="en">{title}<span>.</span></h2>
+              <p>{text}</p>
+            </div>
           ))}
         </div>
-        <canvas ref={canvas} role="img" aria-label="一棵从幼苗逐渐分枝、抽叶、成荫的树" />
+        <canvas ref={canvas} role="img" aria-label="幼苗分枝成树，一片叶子飘落，展开成新的工作室标志" />
         <div className={s.bar}>
           <nav aria-label="生长阶段">
-            {chapters.map(({ title }, i) => (
-              <button key={title} aria-label={title} title={title} aria-current={active === i ? "step" : undefined} onClick={() => jump(i)} />
+            {chapters.map(({ title, label }, i) => (
+              <button key={title} aria-label={label} title={label} aria-current={active === i ? "step" : undefined} onClick={() => jump(i)} />
             ))}
           </nav>
           {!reduced && <button title={action} aria-label={action} onClick={() => setPlaying(!playing)}>

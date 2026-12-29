@@ -36,7 +36,7 @@ test("the sidebar exposes the full directory only on the personal page, with wor
     }
     if (route === "me") assert.deepEqual(links, ["#top", "/career", "/apps", "/blog", "/lab"]);
     if (route === "career") assert.ok(links.includes("#experience"));
-    if (route === "lab") assert.deepEqual(links, ["#top", "#growth"]);
+    if (route === "lab") assert.deepEqual(links, ["#top", "#growth", "#rsi"]);
     if (route === "ai-data-engine") assert.ok(links.includes("#chapter-1"));
     if (route === "apps") assert.deepEqual(links, ["#top", "/apps/poker"]);
   }

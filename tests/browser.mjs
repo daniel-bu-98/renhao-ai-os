@@ -95,9 +95,23 @@ async function website(browser, width) {
   });
   const sprout = await treePixels();
   assert.ok(sprout > 0);
-  await button(page, "下一次，不从零开始。").click();
-  await page.locator('#growth nav button:last-child[aria-current="step"]').waitFor();
-  assert.ok(await treePixels() > sprout * 5);
+  assert.deepEqual(await page.locator("#growth h2").allTextContents(), ["Define.", "Explore.", "Iterate.", "Evolve."]);
+  assert.equal(await button(page, "播放生长过程").count(), reduced ? 0 : 1);
+  const ink = [];
+  for (const name of ["探索", "迭代", "进化"]) {
+    await Promise.all([
+      page.waitForFunction(() => new Promise(resolve => document.addEventListener("scrollend", () => resolve(true), { once: true }))),
+      button(page, name).click(),
+    ]);
+    await page.locator(`#growth nav button[aria-label="${name}"][aria-current="step"]`).waitFor();
+    ink.push(await treePixels());
+  }
+  const [branches, crown, emblem] = ink;
+  assert.ok(branches > sprout && crown > branches && crown > sprout * 5);
+  assert.ok(emblem > sprout * 5 && emblem < crown);
+  await layout(page);
+  await page.locator("#rsi").scrollIntoViewIfNeeded();
+  assert.equal(await page.locator("#rsi h2").textContent(), "让每一次创造，改变下一次创造的方式。");
   await page.click('footer a[href="#top"]');
   await page.waitForFunction(() => scrollY === 0);
   await drawer(page);

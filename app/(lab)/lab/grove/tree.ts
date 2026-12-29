@@ -153,9 +153,11 @@ export function drawTree(ctx: Pen, tree: ReturnType<typeof makeTree>, time: numb
   ctx.clearRect(0, 0, width, height);
   const sx = Math.min(width / 1120, height / 795);
   const sy = Math.min(sx * 1.48, height / 795);
+  const focus = 1 - ramp(0, .46, time);
+  const zoom = 1 + .58 * focus;
   ctx.save();
-  ctx.translate(width / 2, (height + sy * 693) / 2);
-  ctx.scale(sx, -sy);
+  ctx.translate(width / 2, (height + sy * 693) / 2 - height * .2 * focus);
+  ctx.scale(sx * zoom, -sy * zoom);
 
   // Elliptic contact shadow keeps the same base point through every generation.
   ctx.save();
