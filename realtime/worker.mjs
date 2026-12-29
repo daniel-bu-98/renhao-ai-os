@@ -1,5 +1,5 @@
 import { createHash, randomInt, randomUUID } from "node:crypto";
-import { change, createRoom, expire, hostLease, validateCreation, view } from "../lib/river/room.mjs";
+import { change, createRoom, expire, hostLease, membership, requestLease, validateCreation, view } from "../lib/river/room.mjs";
 
 const keyPattern = /^[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/;
 const hash = (value) => createHash("sha256").update(value).digest("hex");
@@ -150,7 +150,7 @@ export class RiverTable {
   async schedule(now) {
     const r = this.room;
     if (!r) return;
-    const due = [r.expires, ...r.queue.map((p) => p.at + 120000)];
+    const due = [r.expires, ...r.queue.map((p) => p.at + requestLease)];
     if (r.deadline) due.push(r.deadline);
     const sockets = this.connections();
     const host = r.members.find((m) => m.id === r.host);
@@ -233,7 +233,7 @@ export class RiverTable {
     const key = meta.key;
     meta.seen = now;
     ws.serializeAttachment(meta);
-    const current = view(r, key, now);
+    const current = membership(r, key, now);
     if (c.op !== "join" && !current) return end(ws, "申请未通过或已离开房间");
     const transfer = this.presence(now);
     if (c.op === "restore" || c.op === "ping") {
@@ -241,14 +241,14 @@ export class RiverTable {
         r.seq++;
         await this.save();
         this.push(ws, c.id);
-      } else if (first) send(ws, { id: c.id, state: current });
+      } else if (first) send(ws, { id: c.id, state: view(r, key, now) });
       else send(ws, { pong: true });
       return;
     }
     if (
       !commands.has(c.op) ||
       !Number.isSafeInteger(c.id) ||
-      (current?.pending && !["leave", "join"].includes(c.op))
+      (current === "pending" && !["leave", "join"].includes(c.op))
     )
       return send(ws, { id: c.id, error: "操作无效" });
     const error = change(r, { ...c, key, at: now, id: randomUUID(), watch: c.watch === true });

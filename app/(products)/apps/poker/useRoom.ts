@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { read, write } from "@/lib/browser-storage";
 import { allocate, connectTable, realtimeCode, realtimeEnabled } from "./realtime";
 
 export type Person = { id: string; name: string; avatar: number };
@@ -49,6 +50,11 @@ export type Send = (op: string, details?: Record<string, unknown>) => Promise<bo
 const base = "/apps/poker";
 const storage = "river:session:";
 
+function remember(code: string, key: string) {
+  write("sessionStorage", storage + code, key);
+  window.history.replaceState(null, "", `${base}${location.search}#room=${code}`);
+}
+
 export function useRoom() {
   const [room, setRoom] = useState<State | null>(null);
   const [invite, setInvite] = useState({ code: "", token: "" });
@@ -60,11 +66,12 @@ export function useRoom() {
   const submitting = useRef(false);
   const leaving = useRef(false);
   const table = useRef<ReturnType<typeof connectTable> | null>(null);
+  const clear = useCallback(() => setError(""), []);
 
   const reset = useCallback(() => {
     table.current?.stop();
     table.current = null;
-    if (latest.current) sessionStorage.removeItem(storage + latest.current.code);
+    if (latest.current) write("sessionStorage", storage + latest.current.code, null);
     latest.current = null;
     setRoom(null);
     setSession(null);
@@ -81,23 +88,30 @@ export function useRoom() {
         headers: { "Content-Type": "application/json" },
         signal,
       });
+      if (response.status === 204 && data.op === "sync") {
+        if (signal?.aborted) return false;
+        setOffline(false);
+        return true;
+      }
       const result = await response.json();
       if (signal?.aborted) return false;
       if (response.status === 410 && data.op === "sync" && leaving.current) return true;
-      if (response.status === 410) reset();
+      if (response.status === 410) {
+        if (!latest.current && data.op === "sync") write("sessionStorage", storage + data.code, null);
+        reset();
+      }
       if (!response.ok) {
         if (data.op === "sync" && response.status !== 410) throw new Error("retry");
         setError(result.error ?? "连接失败，请重试");
         return false;
       }
       if (result.left) reset();
-      else if (!latest.current || result.seq >= latest.current.seq) {
+      else if (!latest.current || result.seq > latest.current.seq) {
         latest.current = result;
         setRoom(result);
         if (data.op === "join" || data.op === "create") {
           const key = String(data.key);
-          sessionStorage.setItem(storage + result.code, key);
-          window.history.replaceState(null, "", `${base}#room=${result.code}`);
+          remember(result.code, key);
           setSession({ code: result.code, key });
         }
       }
@@ -111,8 +125,8 @@ export function useRoom() {
     function restore() {
       const params = new URLSearchParams(location.hash.slice(1));
       const [code, token = ""] = (params.get("join") || params.get("room") || "").split(".");
-      const key = sessionStorage.getItem(storage + code);
       if (/^\d{6}$/.test(code)) {
+        const key = read("sessionStorage", storage + code);
         if (key) setSession({ code, key });
         else setInvite({ code, token });
       }
@@ -128,16 +142,13 @@ export function useRoom() {
       try {
         const current = connectTable(code, key, session.join ?? { op: "restore" }, {
           update(state) {
-            if (latest.current && state.seq < latest.current.seq) return;
-            if (!latest.current) {
-              sessionStorage.setItem(storage + code, key);
-              window.history.replaceState(null, "", `${base}${location.search}#room=${code}`);
-            }
+            if (latest.current && state.seq <= latest.current.seq) return;
+            if (!latest.current) remember(code, key);
             latest.current = state;
             setRoom(state);
           },
           close() {
-            sessionStorage.removeItem(storage + code);
+            if (!latest.current) write("sessionStorage", storage + code, null);
             reset();
           },
           error: setError,
@@ -165,7 +176,7 @@ export function useRoom() {
       controller = current;
       try {
         const ok = await request(
-          { ...session, op: "sync", seq: latest.current?.seq },
+          { ...session, op: "sync", seq: latest.current?.seq, minimal: true },
           AbortSignal.any([current.signal, AbortSignal.timeout(29000)]),
         );
         if (!ok) return;
@@ -213,8 +224,7 @@ export function useRoom() {
       if (op === "create" && realtimeEnabled()) {
         const key = crypto.randomUUID();
         const code = await allocate({ ...details, key });
-        sessionStorage.setItem(storage + code, key);
-        window.history.replaceState(null, "", `${base}${location.search}#room=${code}`);
+        remember(code, key);
         setSession({ code, key });
         return true;
       }
@@ -248,7 +258,7 @@ export function useRoom() {
     offline,
     send,
     reset,
-    clear: () => setError(""),
+    clear,
     restoring: session && !room,
   };
 }

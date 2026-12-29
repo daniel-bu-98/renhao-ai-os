@@ -2,13 +2,14 @@ import { createHash, randomInt, randomUUID } from "node:crypto";
 import { getHookByToken, getRun, resumeHook, start } from "workflow/api";
 import { HookConflictError, HookNotFoundError } from "workflow/internal/errors";
 import { river } from "@/workflows/river";
-import { needsTick, validateCreation, view } from "@/lib/river/room.mjs";
+import { membership, needsTick, validateCreation, view } from "@/lib/river/room.mjs";
 
 export const runtime = "nodejs";
 export const maxDuration = 30;
 const reply = (body, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "private, no-store" } });
 const fail = (error, status = 400) => reply({ error }, status);
+const gone = () => fail("申请未通过或已离开房间", 410);
 const tokenFor = (code) => "river:v1:" + code;
 const rates = new Map();
 
@@ -100,18 +101,24 @@ export async function POST(req) {
     if (!snapshot) return fail("连接超时，请重试", 503);
     if (snapshot.room.expires <= Date.now()) return fail("房间已结束", 410);
     if (!creating) {
-      const current = view(snapshot.room, key, Date.now());
-      if (!current && op !== "join") return fail("申请未通过或已离开房间", 410);
-      if (current?.pending && !["sync", "leave", "join"].includes(op)) return fail("等待房主同意", 403);
-      if (op === "sync" && !needsTick(snapshot.room, key, Date.now())) {
-        if (current.seq !== b.seq) return reply(current);
-        const wait = Math.min(14500, current.remaining ? current.remaining + 100 : 14500);
+      const now = Date.now();
+      const current = membership(snapshot.room, key, now);
+      if (!current && op !== "join") return gone();
+      if (current === "pending" && !["sync", "leave", "join"].includes(op)) return fail("等待房主同意", 403);
+      if (op === "sync" && !needsTick(snapshot.room, key, now)) {
+        const { room } = snapshot;
+        if (room.seq !== b.seq) return reply(view(room, key, now));
+        const wait = Math.min(14500, room.expires - now, current === "member" && room.deadline ? room.deadline - now + 100 : 14500);
         const newer = await read(reader, wait);
         if (newer) snapshot = newer;
         // A timed-out read still owns the next chunk. Let a fresh poll send any
         // due tick rather than losing its acknowledgement to that pending read.
-        const next = view(snapshot.room, key, Date.now());
-        return next ? reply(next) : fail("申请未通过或已离开房间", 410);
+        const after = Date.now();
+        if (!membership(snapshot.room, key, after)) return gone();
+        // Older clients still expect JSON on an idle poll.
+        if (b.minimal === true && snapshot.room.seq === b.seq)
+          return new Response(null, { status: 204, headers: { "Cache-Control": "private, no-store" } });
+        return reply(view(snapshot.room, key, after));
       }
       if (op === "sync") {
         c.op = "tick";

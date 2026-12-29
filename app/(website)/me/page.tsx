@@ -36,7 +36,7 @@ export default function PersonalPage() {
           {spaces.map(({ href, label, english }) => {
             const Icon = icons[href];
             return (
-              <Link key={href} href={href}>
+              <Link key={href} href={href} prefetch={false}>
                 <Icon size={24} /><strong>{label}</strong><span>{english}</span><ArrowUpRight size={18} />
               </Link>
             );

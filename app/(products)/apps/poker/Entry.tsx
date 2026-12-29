@@ -1,7 +1,8 @@
 import { ArrowLeft, ArrowRight, ChevronDown, LockKeyhole } from "lucide-react";
 import { useState } from "react";
+import { settings } from "@/lib/river/settings.mjs";
 import type { Send } from "./useRoom";
-import { Portrait } from "./Table";
+import { crest, Portrait } from "./Symbols";
 
 type Props = {
   invite: { code: string; token: string };
@@ -42,9 +43,7 @@ export default function Entry({ invite, busy, send, reset, clear }: Props) {
         }}
       >
         <div className="clubtitle">
-          <svg className="crest">
-            <use href="#mark" />
-          </svg>
+          {crest}
           <h1>River Club</h1>
         </div>
         <div className="badge">
@@ -126,7 +125,7 @@ export default function Entry({ invite, busy, send, reset, clear }: Props) {
               <label>
                 座位数
                 <select name="seats" defaultValue="6">
-                  {[2, 3, 4, 5, 6, 7, 8, 9].map((n) => (
+                  {settings.seats.map((n) => (
                     <option key={n} value={n}>
                       {n} 人
                     </option>
@@ -136,7 +135,7 @@ export default function Entry({ invite, busy, send, reset, clear }: Props) {
               <label>
                 行动时间
                 <select name="seconds" defaultValue="30">
-                  {[15, 30, 60].map((n) => (
+                  {settings.seconds.map((n) => (
                     <option key={n} value={n}>
                       {n} 秒
                     </option>
@@ -146,7 +145,7 @@ export default function Entry({ invite, busy, send, reset, clear }: Props) {
               <label>
                 小盲 / 大盲
                 <select value={blind} onChange={(e) => setBlind(Number(e.target.value))}>
-                  {[10, 20, 50, 100].map((n) => (
+                  {settings.blind.map((n) => (
                     <option key={n} value={n}>
                       {n / 2} / {n}
                     </option>
@@ -156,7 +155,7 @@ export default function Entry({ invite, busy, send, reset, clear }: Props) {
               <label>
                 起始筹码
                 <select value={depth} onChange={(e) => setDepth(Number(e.target.value))}>
-                  {[50, 100, 200].map((n) => (
+                  {settings.depth.map((n) => (
                     <option key={n} value={n}>
                       {n * blind}
                     </option>

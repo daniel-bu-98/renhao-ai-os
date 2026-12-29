@@ -1,6 +1,7 @@
-import { useState, type CSSProperties } from "react";
+import { useState } from "react";
 import { ChevronUp, Minus, Plus, UserRoundPlus, X } from "lucide-react";
 import type { Member, Player, Options, Room, Send } from "./useRoom";
+import { crest, Portrait } from "./Symbols";
 
 export const fmt = (n: number) => n.toLocaleString("zh-CN");
 export const positions = ["翻牌前", "翻牌", "转牌", "河牌"];
@@ -10,15 +11,6 @@ const chip = (
     <use href="#coin" />
   </svg>
 );
-export const crest = (
-  <svg className="crest" aria-hidden="true">
-    <use href="#mark" />
-  </svg>
-);
-
-export function Portrait({ index }: { index: number }) {
-  return <i className="portrait" style={{ "--pos": `${(index * 100) / 3}%` } as CSSProperties} />;
-}
 
 function Card({ card, back = false }: { card?: string; back?: boolean }) {
   if (!card)

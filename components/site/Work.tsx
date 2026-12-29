@@ -46,7 +46,7 @@ function WorkAction({ entry }: { entry: Entry }) {
   if (entry.category === "研究") return <Preview entry={entry} />;
   if (entry.href.startsWith("/")) {
     const verb = entry.category === "文章" ? "阅读" : "打开";
-    return <Link className="work-action" aria-label={`${verb}${entry.title}`} href={entry.href}><ArrowRight size={22} /></Link>;
+    return <Link className="work-action" aria-label={`${verb}${entry.title}`} href={entry.href} prefetch={false}><ArrowRight size={22} /></Link>;
   }
   return (
     <a className="work-action" aria-label={`打开${entry.title}（新窗口）`} href={entry.href} target="_blank" rel="noreferrer">
@@ -62,7 +62,7 @@ export function WorkGrid({ entries, catalog = false }: { entries: Entry[]; catal
       {entries.map(entry => (
         <article className="work-item" key={entry.href ?? entry.cover}>
           <div className="cover" data-kind={entry.category}>
-            <Image src={entry.cover} alt="" fill sizes="(max-width: 620px) 100vw, 50vw" />
+            <Image src={entry.cover} alt="" fill sizes="(max-width: 620px) 90vw, (max-width: 1254px) 44vw, 536px" />
           </div>
           <div className="work-meta">{entry.category}<span>{entry.topic}</span></div>
           <Title>{entry.title}</Title>

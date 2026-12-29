@@ -107,6 +107,15 @@ test("realtime: client disconnect completes the handshake without removing the s
   assert.ok(data.get("alarm") < data.get("room").expires);
 });
 
+test("realtime: an idle heartbeat needs no hand projection or durable update", async () => {
+  const { table, clients: [host], data } = await setup();
+  const saved = data.get("room");
+  await table.webSocketMessage(host, JSON.stringify({ op: "ping" }));
+  assert.deepEqual(host.last, { pong: true });
+  assert.equal(data.get("room"), saved);
+  assert.equal(table.room.seq, saved.seq);
+});
+
 test("realtime: alarms act without polling, preserve the host and free the final seat", async () => {
   const {
     table,

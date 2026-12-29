@@ -3,9 +3,10 @@ export function drawRiver(canvas) {
   const scale = Math.min(2, window.devicePixelRatio || 1);
   const w = canvas.clientWidth,
     h = canvas.clientHeight;
+  const ctx = canvas.getContext("2d");
+  if (!ctx || !w || !h) return;
   canvas.width = w * scale;
   canvas.height = h * scale;
-  const ctx = canvas.getContext("2d");
   ctx.scale(scale, scale);
   const water = Math.round(h * 0.55);
   let seed = 812;

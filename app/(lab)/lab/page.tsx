@@ -1,3 +1,4 @@
+import { FlaskConical } from "lucide-react";
 import { Publication } from "@/components/site/SiteFrame";
 import { siteMetadata } from "@/config/site";
 import { WorkGrid } from "@/components/site/Work";
@@ -10,7 +11,9 @@ export default function LabPage() {
     <Publication section="lab">
       <main className="wrap catalog">
         <h1>实验室</h1>
-        {experiments.length ? <WorkGrid entries={experiments} catalog /> : <p>暂无公开实验。</p>}
+        {experiments.length ? <WorkGrid entries={experiments} catalog /> : (
+          <p className="empty-state"><FlaskConical size={44} strokeWidth={1.4} />暂无公开实验。</p>
+        )}
       </main>
     </Publication>
   );

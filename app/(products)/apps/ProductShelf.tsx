@@ -3,22 +3,24 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpRight, Clock3, LayoutGrid, List, Moon, Sun } from "lucide-react";
+import { ArrowUpRight, Clock3, LayoutGrid, List } from "lucide-react";
 import type { Product } from "@/content/products";
 import styles from "./shelf.module.css";
 
-function ProductPreview({ product }: { product: Product }) {
+function ProductPreview({ product, list, first }: { product: Product; list: boolean; first: boolean }) {
   const preview = (
     <>
-      <Image width={1280} height={768} alt="" src={product.cover} className={styles.cover} unoptimized />
+      <Image width={1280} height={768} alt="" src={product.cover} className={styles.cover}
+        loading={first ? "eager" : "lazy"}
+        sizes={list ? "(max-width: 660px) 23vw, 148px" : "(max-width: 660px) 94vw, (max-width: 1254px) 44vw, 538px"} />
       <div className={styles.caption}>
         <div><h2>{product.title}</h2><p lang="en">{product.subtitle}</p></div>
-        {product.href ? <ArrowUpRight size={22} /> : <span><Clock3 size={15} />筹备中</span>}
+        {product.href ? <span className={styles.open}>打开<ArrowUpRight size={15} /></span> : <span><Clock3 size={15} />筹备中</span>}
       </div>
     </>
   );
   return product.href ? (
-    <Link href={product.href} className={styles.item}>{preview}</Link>
+    <Link href={product.href} prefetch={false} className={styles.item}>{preview}</Link>
   ) : (
     <article className={styles.item}>{preview}</article>
   );
@@ -27,22 +29,12 @@ function ProductPreview({ product }: { product: Product }) {
 export default function ProductShelf({ products }: { products: Product[] }) {
   const [category, setCategory] = useState("全部");
   const [list, setList] = useState(false);
-  const [dark, setDark] = useState(false);
   const categories = ["全部", ...new Set(products.map(product => product.category))];
   const visible = products.filter(product => category === "全部" || category === product.category);
-  const themeLabel = dark ? "切换到浅色模式" : "切换到深色模式";
 
   return (
-    <div className={styles.shelf} data-dark={dark}>
-      <header>
-        <div className={styles.wrap}>
-          <div className={styles.brand}><Image src="/apps.svg" alt="" width={32} height={32} />App Shelf</div>
-          <button title={themeLabel} aria-label={themeLabel} onClick={() => setDark(!dark)}>
-            {dark ? <Sun /> : <Moon />}
-          </button>
-        </div>
-      </header>
-      <main className={styles.wrap}>
+    <main className={styles.shelf}>
+      <div className={styles.wrap}>
         <h1>产品中心</h1>
         {products.length === 0 ? <p>暂无公开产品。</p> : (
           <>
@@ -58,11 +50,11 @@ export default function ProductShelf({ products }: { products: Product[] }) {
               </div>
             </div>
             <section className={list ? styles.list : styles.grid} aria-label="产品" aria-live="polite">
-              {visible.map(product => <ProductPreview key={product.title} product={product} />)}
+              {visible.map((product, i) => <ProductPreview key={product.cover} product={product} list={list} first={i === 0} />)}
             </section>
           </>
         )}
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

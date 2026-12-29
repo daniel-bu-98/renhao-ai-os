@@ -1,18 +1,18 @@
 import { ArrowUp, BookOpen, FlaskConical } from "lucide-react";
-import Link from "next/link";
+import { lab, writing, type NavLink } from "@/config/navigation";
+import { articles, experiments } from "@/content/work";
+import Surface from "./Surface";
 import "./site.css";
 
 type FrameProps = {
   name: string;
-  header: React.ReactNode;
   contact?: React.ReactNode;
   children: React.ReactNode;
 };
 
-export function SiteFrame({ name, header, contact, children }: FrameProps) {
+export function SiteFrame({ name, contact, children }: FrameProps) {
   return (
-    <div className="site-shell" id="top">
-      {header}
+    <div className="site-shell">
       {children}
       <footer className="site-footer">
         <div className="wrap">
@@ -27,16 +27,20 @@ export function SiteFrame({ name, header, contact, children }: FrameProps) {
   );
 }
 
-export function Publication({ section, children }: { section: "blog" | "lab"; children: React.ReactNode }) {
+type PublicationProps = {
+  section: "blog" | "lab";
+  chapters?: NavLink[];
+  children: React.ReactNode;
+};
+
+export function Publication({ section, chapters, children }: PublicationProps) {
   const name = section === "blog" ? "Writing" : "Lab";
-  const header = (
-    <header className="site-header">
-      <div className="wrap header-inner">
-        <Link className="brand" href={`/${section}`}>
-          {section === "blog" ? <BookOpen /> : <FlaskConical />} {name}
-        </Link>
-      </div>
-    </header>
+  const entries = section === "blog" ? articles : experiments;
+  return (
+    <Surface section={section === "blog" ? writing : lab}
+      shortcuts={chapters ?? entries.map(({ href, title }) => ({ href, label: title }))}
+      brand={<>{section === "blog" ? <BookOpen /> : <FlaskConical />} {name}</>}>
+      <SiteFrame name={name}>{children}</SiteFrame>
+    </Surface>
   );
-  return <SiteFrame name={name} header={header}>{children}</SiteFrame>;
 }

@@ -1,11 +1,23 @@
-import { ArrowUpRight } from "lucide-react";
-import { careerSections, spaces } from "@/config/navigation";
-import { SiteHeader, Wechat } from "./SiteChrome";
+import Image from "next/image";
+import { ArrowUpRight, Mail } from "lucide-react";
+import { career as careerPage, careerSections, personal, spaces } from "@/config/navigation";
+import { Wechat } from "./SiteChrome";
 import { SiteFrame } from "./SiteFrame";
+import Surface from "./Surface";
+import styles from "./surface.module.css";
 
 export default function PersonalFrame({ section, children }: { section: "me" | "career"; children: React.ReactNode }) {
   const career = section === "career";
-  const header = <SiteHeader key={section} links={career ? careerSections : spaces} />;
+  const actions = (
+    <>
+      {career && (
+        <nav className={styles.chapters} aria-label="职业页目录">
+          {careerSections.map(({ href, label }) => <a key={href} href={href}>{label}</a>)}
+        </nav>
+      )}
+      <a className={styles.contact} href="#contact" title="联系我" aria-label="联系我"><Mail size={18} /><span>联系我</span></a>
+    </>
+  );
   const contact = (
     <div className="contact-row" id="contact">
       <div>
@@ -21,5 +33,11 @@ export default function PersonalFrame({ section, children }: { section: "me" | "
       )}
     </div>
   );
-  return <SiteFrame name="BU Renhao" header={header} contact={contact}>{children}</SiteFrame>;
+  return (
+    <Surface section={career ? careerPage : personal} directory={career ? undefined : [personal, ...spaces]}
+      shortcuts={career ? careerSections : undefined} actions={actions}
+      brand={<><Image src="/personal.svg" alt="" width={26} height={26} /> BU Renhao</>}>
+      <SiteFrame name="BU Renhao" contact={contact}>{children}</SiteFrame>
+    </Surface>
+  );
 }

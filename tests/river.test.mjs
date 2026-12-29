@@ -1,13 +1,35 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { deal, act, options } from "../lib/river/holdem.mjs";
-import { change, createRoom, view } from "../lib/river/room.mjs";
+import { change, createRoom, membership, needsTick, requestLease, validateCreation, view } from "../lib/river/room.mjs";
+import { settings } from "../lib/river/settings.mjs";
 
 const seats = (stacks) => stacks.map((stack, seat) => ({ stack, seat, id: seat }));
 const room = () =>
   createRoom({ name: "甲", code: "123456", seats: 6, blind: 20, depth: 100, seconds: 30, key: "secretA", at: 0 });
 const join = (r, key = "secretB", name = "乙") => change(r, { op: "join", key, name, invite: r.invite, at: 10 });
 const start = (r) => change(r, { op: "deal", key: "secretA", turn: r.turn, at: 20 });
+
+test("lobby choices and room validation use the same numeric settings", () => {
+  const c = { name: "甲", seats: 6, blind: 20, depth: 100, seconds: 30 };
+  for (const [key, choices] of Object.entries(settings)) {
+    for (const value of choices) assert.ok(validateCreation({ ...c, [key]: value }));
+    for (const value of [0, null, String(choices[0]), -1]) assert.ok(!validateCreation({ ...c, [key]: value }));
+  }
+});
+
+test("idle sync honors pending application and room expiry even without a new sequence", () => {
+  const r = room();
+  change(r, { op: "join", name: "乙", key: "guest", at: 0 });
+  change(r, { op: "tick", key: "secretA", at: requestLease - 1 });
+  assert.equal(membership(r, "guest", requestLease - 1), "pending");
+  assert.equal(membership(r, "guest", requestLease), null);
+  assert.equal(needsTick(r, "secretA", requestLease), true);
+  assert.equal(view(r, "guest", requestLease), null);
+  assert.deepEqual(view(r, "secretA", requestLease).queue, []);
+  assert.equal(membership(r, "secretA", r.expires), null);
+  assert.equal(view(r, "secretA", r.expires), null);
+});
 
 test("short stack wins main, middle stack wins side pot, excess returned", () => {
   const h = deal(seats([100, 300, 600]), 20);

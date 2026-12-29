@@ -25,6 +25,22 @@ test("the personal and career pages are unlisted and only the personal page link
   assert.ok(!personal.includes('id="experience"'));
 });
 
+test("the sidebar exposes the full directory only on the personal page, with working in-page links elsewhere", () => {
+  for (const route of ["me", "career", "apps", "blog", "ai-data-engine"]) {
+    const html = read(join(pages, `${route}.html`));
+    const drawer = html.match(/<dialog\b[^>]*id="module-drawer"[^>]*>(.*?)<\/dialog>/s)?.[1];
+    assert.ok(drawer, `Missing sidebar on ${route}`);
+    const links = [...drawer.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
+    for (const href of links.filter(href => href.startsWith("#"))) {
+      assert.ok(html.includes(`id="${href.slice(1)}"`), `${route}: ${href}`);
+    }
+    if (route === "me") assert.deepEqual(links, ["#top", "/career", "/apps", "/blog", "/lab"]);
+    if (route === "career") assert.ok(links.includes("#experience"));
+    if (route === "ai-data-engine") assert.ok(links.includes("#chapter-1"));
+    if (route === "apps") assert.deepEqual(links, ["#top", "/apps/poker"]);
+  }
+});
+
 test("public sections exclude personal contacts, resume links and profile previews", () => {
   const routes = readdirSync(pages, { recursive: true }).filter(file => /^(apps|lab|blog|ai-data-engine|s)(\/.*)?\.html$/.test(file));
   assert.ok(routes.includes("apps.html"));
@@ -36,7 +52,7 @@ test("public sections exclude personal contacts, resume links and profile previe
     }
     assert.ok(files.length > 1, `No client scripts found for ${route}`);
     for (const content of files) {
-      const contact = /@gmail\.com|weixin:\/\/|feishu\.cn\/invitation|\/profile\/bu-renhao|\/opengraph-image\.png|href[=:]"\/(me|career)["#/?]/i;
+      const contact = /@gmail\.com|weixin:\/\/|feishu\.cn\/invitation|\/profile\/bu-renhao|\/opengraph-image\.png|["']\/(me|career)\\?["'#/?]/i;
       assert.ok(!contact.test(content), `Personal content found in ${route}`);
       if (/^(apps|s)[./]/.test(route)) {
         assert.ok(!/BU Renhao|卜仁豪|元戎启行|腾讯地图|理想汽车|博世/.test(content), `Identity found in ${route}`);

@@ -1,10 +1,17 @@
 export type NavLink = { href: string; label: string };
+export type Section = NavLink & { icon: "person" | "work" | "apps" | "writing" | "lab" };
+
+export const personal = { href: "/me", label: "个人主页", icon: "person" } as const;
+export const career = { href: "/career", label: "职业生涯", icon: "work" } as const;
+export const shelf = { href: "/apps", label: "产品中心", icon: "apps" } as const;
+export const writing = { href: "/blog", label: "个人创作", icon: "writing" } as const;
+export const lab = { href: "/lab", label: "实验室", icon: "lab" } as const;
 
 export const spaces = [
-  { href: "/career", label: "职业生涯", english: "Career" },
-  { href: "/apps", label: "产品中心", english: "Products" },
-  { href: "/blog", label: "个人创作", english: "Writing" },
-  { href: "/lab", label: "实验室", english: "Lab" },
+  { ...career, english: "Career" },
+  { ...shelf, english: "Products" },
+  { ...writing, english: "Writing" },
+  { ...lab, english: "Lab" },
 ] as const;
 
 export const careerSections = [

@@ -1,3 +1,19 @@
+import { useEffect, type CSSProperties } from "react";
+
+export const crest = <svg className="crest" aria-hidden="true"><use href="#mark" /></svg>;
+
+export function Portrait({ index }: { index: number }) {
+  return <i className="portrait" style={{ "--pos": `${(index * 100) / 3}%` } as CSSProperties} />;
+}
+
+export function Note({ text, clear }: { text: string; clear: () => void }) {
+  useEffect(() => {
+    const timer = setTimeout(clear, 3800);
+    return () => clearTimeout(timer);
+  }, [text, clear]);
+  return <button id="toast" role="alert" onClick={clear}>{text}</button>;
+}
+
 export default function Symbols() {
   return (
     <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>

@@ -13,7 +13,7 @@ export default function WritingPage() {
       <main className="wrap catalog">
         <h1>个人创作</h1>
         {articles.map(article => (
-          <Link key={article.href} href={article.href} className="story">
+          <Link key={article.href} href={article.href} prefetch={false} className="story">
             <div className="cover" data-kind="文章">
               <Image src={article.cover} alt="" fill sizes="(max-width: 800px) 100vw, 45vw" />
             </div>

@@ -19,7 +19,6 @@
 .riverClub {
   color-scheme: dark;
   --gold: #f4cf88;
-  --dull: #abc0c4;
   --head: 76px;
   --foot: 105px;
   --edge: #ffffff20;
@@ -29,6 +28,8 @@
   letter-spacing: 0;
   background: #0a121b;
   font-variant-numeric: tabular-nums;
+  min-width: 320px;
+  min-height: 100svh;
 }
 .riverClub * {
   box-sizing: border-box;
@@ -39,10 +40,6 @@
 .riverClub h2,
 .riverClub p {
   margin: 0;
-}
-.riverClub {
-  min-width: 320px;
-  min-height: 100svh;
 }
 .riverClub button,
 .riverClub input,
@@ -100,15 +97,6 @@
   display: block;
   flex: none;
   fill: currentColor;
-}
-.riverClub .ic {
-  width: 20px;
-  height: 20px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.8;
 }
 .riverClub #river {
   position: fixed;
@@ -191,10 +179,6 @@
   border-left: 1px solid #ffffff30;
   color: #d6dce2;
 }
-.riverClub #room .ic {
-  width: 15px;
-  color: var(--dull);
-}
 .riverClub .local {
   color: #9ba9b5;
   font-size: 12px;
@@ -206,19 +190,12 @@
   color: var(--gold);
   font-size: 14px;
 }
-.riverClub .outline .ic {
-  width: 18px;
-}
 .riverClub .tool {
   width: 40px;
   height: 40px;
   min-height: 40px;
   padding: 0;
   color: #d4dae0;
-}
-.riverClub .tool .ic {
-  width: 21px;
-  height: 21px;
 }
 .riverClub #stage {
   display: flex;
@@ -666,10 +643,6 @@
   background: #17232e;
   border: 1px solid #46535c;
 }
-.riverClub .social .ic {
-  width: 23px;
-  height: 23px;
-}
 .riverClub .meta {
   font-size: 13px;
   color: #c5ccd3;
@@ -680,9 +653,6 @@
   font-size: 14px;
   padding: 0;
   color: #e4e9ee;
-}
-.riverClub .meta b {
-  font-weight: 600;
 }
 .riverClub .meta span {
   white-space: nowrap;
@@ -775,9 +745,6 @@
 .riverClub .row .tool {
   margin: -6px -7px -6px auto;
 }
-.riverClub .row .tool .ic {
-  width: 20px;
-}
 .riverClub .row output {
   font-size: 21px;
   color: var(--gold);
@@ -799,7 +766,6 @@
 }
 .riverClub .range button,
 .riverClub .presets button,
-.riverClub .subtle,
 .riverClub .pick {
   background: #ffffff0a;
   border: 1px solid var(--edge);
@@ -861,19 +827,12 @@
   padding: 13px 0;
   border-bottom: 1px solid var(--edge);
 }
-.riverClub .summary b {
-  color: white;
-}
 .riverClub .roomcode {
   font-size: 31px;
   text-align: center;
   font-weight: 800;
   color: #ffe19b;
   padding: 10px 0;
-}
-.riverClub .roomcode .ic {
-  color: var(--dull);
-  width: 17px;
 }
 .riverClub .choices {
   display: grid;
@@ -884,16 +843,10 @@
   font-size: 14px;
   min-height: 48px;
 }
-.riverClub .pick .ic {
-  color: var(--gold);
-}
 .riverClub .badge {
   justify-content: center;
   color: #ffdda1;
   gap: 7px;
-}
-.riverClub .badge .ic {
-  width: 17px;
 }
 .riverClub .avatars {
   display: flex;
@@ -949,10 +902,6 @@
 .riverClub .list-player b {
   margin-left: auto;
   color: var(--gold);
-}
-.riverClub .list-player .ic {
-  color: var(--gold);
-  width: 16px;
 }
 .riverClub .list-player span {
   font-size: 13px;
@@ -1022,20 +971,12 @@
   .riverClub .seat.north {
     top: 2%;
   }
-  .riverClub .seat.south {
-    bottom: 2%;
-  }
-  .riverClub .seat.south {
-    --cw: min(8.8cqw, 14.5cqh);
-  }
   .riverClub .seat {
     --avatar: min(5.1cqw, 9cqh);
+    gap: 5px;
   }
   .riverClub #center {
     gap: 1.6cqh;
-  }
-  .riverClub .seat {
-    gap: 5px;
   }
   .riverClub .actions button,
   .riverClub #next {
@@ -1090,14 +1031,8 @@
   .riverClub .seat.north {
     top: 6%;
   }
-  .riverClub .seat.south {
-    bottom: 6%;
-  }
   .riverClub .seat {
     --cw: 4.7cqw;
-  }
-  .riverClub .seat.south {
-    --cw: min(10cqw, 15cqh);
   }
   .riverClub .bet {
     font-size: 12px;
@@ -1123,8 +1058,7 @@
     width: 94%;
   }
   .riverClub .local,
-  .riverClub header .invite span,
-  .riverClub #sound {
+  .riverClub header .invite span {
     display: none;
   }
   .riverClub .invite {
@@ -1133,17 +1067,6 @@
     min-height: 35px;
     border: 0;
     background: none;
-  }
-  .riverClub .invite .ic {
-    width: 20px;
-    height: 20px;
-  }
-  .riverClub header .tool {
-    width: 34px;
-  }
-  .riverClub .tool .ic {
-    width: 19px;
-    height: 19px;
   }
   .riverClub #brand {
     font-size: 21px;
@@ -1159,12 +1082,6 @@
     margin-left: 7px;
     gap: 5px;
     min-height: 22px;
-  }
-  .riverClub #room .ic {
-    width: 12px;
-  }
-  .riverClub #room .ic:last-child {
-    display: none;
   }
   .riverClub #stage {
     min-height: 420px;
@@ -1337,10 +1254,6 @@
     border: none;
     background: none;
   }
-  .riverClub .social .ic {
-    width: 21px;
-    height: 21px;
-  }
   .riverClub #act {
     flex-direction: row;
     justify-content: flex-end;
@@ -1366,9 +1279,6 @@
     min-height: 48px;
     padding: 0 3px;
     gap: 3px;
-  }
-  .riverClub .actions button .ic {
-    width: 15px;
   }
   .riverClub .actions #call {
     flex: 1.35;
@@ -1431,18 +1341,27 @@
   }
   .riverClub footer .bar {
     min-height: 105px;
-    gap: 4px;
-    padding: 6px 0 10px;
+    grid-template-rows: 34px auto;
+    padding: 6px 0 9px;
+    gap: 3px;
+  }
+  .riverClub #stage {
+    min-height: 398px;
+  }
+  .riverClub .actions button,
+  .riverClub #next {
+    min-height: 46px;
   }
   .riverClub .seat.north {
     top: 1%;
   }
   .riverClub .west,
   .riverClub .east {
-    top: 14%;
+    top: 13.5%;
   }
   .riverClub .seat.south {
     bottom: 2%;
+    --cw: min(17cqw, 12cqh);
   }
   .riverClub .seat {
     gap: 3px;
@@ -1459,9 +1378,6 @@
   }
   .riverClub #prize {
     height: 26px;
-  }
-  .riverClub .seat.south {
-    --cw: min(17cqw, 12cqh);
   }
   .riverClub #board {
     --cw: min(14cqw, 10.8cqh);
@@ -1522,35 +1438,11 @@
   }
 }
 @media (min-width: 731px) and (max-width: 935px) {
-  .riverClub .social:after {
-    display: none;
-  }
   .riverClub header .local {
     display: inline;
   }
 }
-@media (max-height: 750px) and (max-width: 730px) {
-  .riverClub #stage {
-    min-height: 398px;
-  }
-  .riverClub footer .bar {
-    grid-template-rows: 34px auto;
-    padding: 6px 0 9px;
-    gap: 3px;
-  }
-  .riverClub .actions button,
-  .riverClub #next {
-    min-height: 46px;
-  }
-  .riverClub .west,
-  .riverClub .east {
-    top: 13.5%;
-  }
-}
 @media (max-width: 360px) {
-  .riverClub .social:after {
-    display: none;
-  }
   .riverClub .actions #call {
     flex: 1.48;
   }
