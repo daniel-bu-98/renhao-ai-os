@@ -8,11 +8,15 @@ const build = join(process.cwd(), ".next");
 const pages = join(build, "server", "app");
 const read = path => readFileSync(path, "utf8");
 
-test("root and retired travel links go to the product directory", () => {
+test("root, product and retired links go straight to the sole public app", () => {
   const { redirects } = JSON.parse(read(join(build, "routes-manifest.json")));
-  for (const path of ["/", "/others", "/others/travel", "/others/travel/index.html"]) {
+  for (const path of ["/", "/apps", "/others", "/others/travel", "/others/travel/index.html"]) {
     const match = redirects.find(rule => new RegExp(rule.regex).test(path));
-    assert.equal(match?.destination, "/apps", path);
+    assert.equal(match?.destination, "/apps/listening", path);
+    assert.equal(match.statusCode, 307);
+  }
+  for (const path of ["/apps/listening", "/apps/listening/audio/gate-listen.mp3", "/apps/poker"]) {
+    assert.ok(!redirects.some(rule => new RegExp(rule.regex).test(path)), path);
   }
 });
 
@@ -21,7 +25,7 @@ test("the homepage routes to independent sections without embedding their conten
   const career = read(join(pages, "career.html"));
   const contact = read(join(pages, "contact.html"));
   for (const html of [personal, career, contact]) assert.ok(html.includes("noindex, nofollow"));
-  for (const path of ["/apps", "/lab", "/career", "/contact"]) assert.ok(personal.includes(`href="${path}"`));
+  for (const path of ["/apps/listening", "/lab", "/career", "/contact"]) assert.ok(personal.includes(`href="${path}"`));
   assert.doesNotMatch(personal, /href="\/blog|生活与兴趣|\/apps\/poker|Tune In|mailto:|feishu\.cn\/invitation|weixin:|id="experience"/);
   for (const href of ["mailto:burenhao@gmail.com", "https://github.com/daniel-bu-98", "https://www.feishu.cn/invitation/", "weixin://"]) {
     assert.ok(contact.includes(`href="${href}`), href);
@@ -37,7 +41,7 @@ test("the homepage routes to independent sections without embedding their conten
   assert.match(career, /AI-assisted scenario mining/);
 });
 
-test("the product preview stands alone while the former listings remain accessible by URL", () => {
+test("the catalog only lists public products and the standalone player has no preview step", () => {
   const apps = read(join(pages, "apps.html"));
   assert.match(apps, /遇见/);
   assert.doesNotMatch(apps, /Tune In|即将推出/);
@@ -46,8 +50,7 @@ test("the product preview stands alone while the former listings remain accessib
   assert.match(campus, /<base href="\/apps\/listening\/">/);
   assert.match(campus, /name="feedback" content="\/api\/listening\/feedback"/);
   assert.doesNotMatch(campus, /inbox|localhost|127\.0\.0\.1|@gmail\.com/);
-  assert.match(apps, /<audio [^>]*src="\/apps\/tune-in-campus.mp3"/);
-  assert.doesNotMatch(apps, /<dialog|德州扑克|\/apps\/poker|\/blog|RSI|自进化/);
+  assert.doesNotMatch(apps, /试听英语对话|进入故事|德州扑克|\/apps\/poker|\/blog|RSI|自进化/);
   for (const route of ["apps/poker", "blog", "ai-data-engine"]) assert.ok(read(join(pages, `${route}.html`)));
 });
 
@@ -60,7 +63,7 @@ test("the sidebar exposes the full directory only on the personal page, with wor
     for (const href of links.filter(href => href.startsWith("#"))) {
       assert.ok(html.includes(`id="${href.slice(1)}"`), `${route}: ${href}`);
     }
-    if (route === "me") assert.deepEqual(links, ["#top", "/apps", "/lab", "/career", "/contact"]);
+    if (route === "me") assert.deepEqual(links, ["#top", "/apps/listening", "/lab", "/career", "/contact"]);
     if (route === "career") assert.ok(links.includes("#experience"));
     if (route === "lab") assert.deepEqual(links, ["#top", "#growth", "#rsi"]);
     if (route === "ai-data-engine") assert.ok(links.includes("#chapter-1"));

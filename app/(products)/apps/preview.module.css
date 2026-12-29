@@ -27,23 +27,6 @@
 }
 .story { width: min(var(--wrap), 510px); margin-block: auto; padding: clamp(42px, 8svh, 112px) 0 24px; font-size: 21px; line-height: 1.7; }
 .kicker { font-size: 16px; color: var(--accent); font-weight: 550; }
-.enter {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  width: fit-content;
-  min-height: 48px;
-  margin: 16px auto 0;
-  padding: 0 26px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--background);
-  font-size: 17px;
-  font-weight: 600;
-  text-decoration: none;
-  &:hover { opacity: .9; }
-}
 .listen {
   display: flex;
   align-items: center;

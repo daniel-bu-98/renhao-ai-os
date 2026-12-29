@@ -29,3 +29,6 @@ const catalog: Product[] = [
 ];
 
 export const products = catalog.filter(product => !product.hidden);
+
+const onlyProduct = products.length === 1 ? products[0].href : null;
+export const productEntry = onlyProduct?.startsWith("/apps/") ? onlyProduct : "/apps";

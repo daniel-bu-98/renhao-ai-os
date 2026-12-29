@@ -6,7 +6,7 @@
 
 | 层 | 负责 | 约束 |
 | --- | --- | --- |
-| 入口与导航 | `config/navigation.ts`、`components/site/` | 根路径指向 `/apps`。只有 `/me` 下发完整目录；公开页可直接分享。目录是导航偏好，不是权限。 |
+| 入口与导航 | `config/navigation.ts`、`components/site/` | 根路径和「产品」共用 `productEntry`，单个站内产品直达，否则进入 `/apps` 目录。只有 `/me` 下发完整目录；公开页可直接分享。目录是导航偏好，不是权限。 |
 | 个人与内容 | `app/(website)`、`app/(lab)`、`content/` | 保持服务端静态生成。长文保留完整 HTML，章节跳转时按真实高度定位。`/me` 分段缓存地形，探索点和生长动画共用时间轴，离屏时暂停。 |
 | 产品 | `app/(products)/apps` | 目录只读公开元数据。封面按显示宽度请求。产品代码留在各自路由，进入牌桌才加载 `Club` 和 `Table`。 |
 | 浏览器状态 | `lib/browser-storage.ts`、`useRoom.ts` | 主题可跨标签页同步；目录和牌桌会话只用会话存储。存储不可用时降级为内存，页面刷新后无法恢复。 |

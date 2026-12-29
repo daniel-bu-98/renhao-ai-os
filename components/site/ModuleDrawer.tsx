@@ -19,7 +19,8 @@ function parseDirectory(value: string | null): DirectoryEntry[] {
   try {
     const entries = JSON.parse(value);
     if (Array.isArray(entries) && entries.every(entry => entry && typeof entry.label === "string" && typeof entry.english === "string"
-      && typeof entry.href === "string" && /^\/[a-z0-9-]+$/.test(entry.href)
+      && typeof entry.href === "string" && (/^\/[a-z0-9-]+$/.test(entry.href)
+        || (entry.icon === "apps" && /^\/apps\/[a-z0-9-]+$/.test(entry.href)))
       && typeof entry.icon === "string" && Object.hasOwn(icons, entry.icon))) {
       return entries;
     }
@@ -85,6 +86,9 @@ export default function ModuleDrawer({ section, modules, shortcuts = [], home, e
             {(modules.length ? modules : [section]).map(({ href, label, icon }) => {
               const Icon = icons[icon];
               const selected = section.href === href;
+              if (icon === "apps" && !selected) {
+                return <a key={href} href={href} onClick={close}><Icon size={20} />{label}</a>;
+              }
               return (
                 <Link key={href} href={path === href ? "#top" : href} prefetch={false}
                   onClick={close} aria-current={selected ? (path === href ? "page" : "true") : undefined}>

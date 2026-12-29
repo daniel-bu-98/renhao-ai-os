@@ -48,9 +48,10 @@ export default function Surface({ brand, actions, children, section, directory, 
           {actions}
           {personalNav && (
             <nav className={styles.sections} aria-label={english ? "Explore" : "个人空间"}>
-              {modules.filter(entry => entry !== home).map(({ href, label }) => (
-                <Link key={href} href={href} prefetch={false} aria-current={path === href ? "page" : undefined}>{label}</Link>
-              ))}
+              {modules.filter(entry => entry !== home).map(({ href, label, icon }) => icon === "apps"
+                ? <a key={href} href={href}>{label}</a>
+                : <Link key={href} href={href} prefetch={false} aria-current={path === href ? "page" : undefined}>{label}</Link>
+              )}
             </nav>
           )}
           {bilingual && (

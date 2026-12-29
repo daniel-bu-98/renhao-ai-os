@@ -1,3 +1,5 @@
+import { productEntry } from "@/content/products";
+
 export type NavLink = { href: string; label: string };
 export type Section = NavLink & { icon: "person" | "work" | "apps" | "writing" | "lab" | "contact" };
 export type DirectoryEntry = Section & { english: string };
@@ -13,7 +15,7 @@ export const contact = { href: "/contact", label: "联系", icon: "contact" } as
 // Short labels belong to the personal directory, not the standalone pages.
 export const directory = [
   { ...personal, label: "首页", english: "Home" },
-  { ...shelf, english: "Products" },
+  { ...shelf, href: productEntry, english: "Products" },
   { ...lab, english: "Studio" },
   { ...career, english: "Work" },
   { ...contact, english: "Contact" },

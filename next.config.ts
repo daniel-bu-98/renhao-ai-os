@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { withWorkflow } from "workflow/next";
+import { productEntry } from "./content/products";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
@@ -7,7 +8,9 @@ const nextConfig: NextConfig = {
     return [{ source: "/apps/listening", destination: "/apps/listening/index.html" }];
   },
   async redirects() {
-    return ["/", "/others/:path*"].map(source => ({ source, destination: "/apps", permanent: false }));
+    const sources = ["/", "/others/:path*"];
+    if (productEntry !== "/apps") sources.push("/apps");
+    return sources.map(source => ({ source, destination: productEntry, permanent: false }));
   },
 };
 
