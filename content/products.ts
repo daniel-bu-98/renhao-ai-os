@@ -7,17 +7,17 @@ export type Product = {
   hidden?: boolean;
 };
 
-export const tuneIn: Product = {
-  title: "Tune In",
+export const listening: Product = {
+  title: "遇见",
   subtitle: "沉浸式英语听说",
   category: "学习",
-  cover: "/apps/tune-in-campus.webp",
-  href: null,
+  cover: "/apps/listening/art/share.jpg",
+  href: "/apps/listening",
 };
 
 // An entry only becomes interactive once a working destination is published.
 const catalog: Product[] = [
-  tuneIn,
+  listening,
   {
     title: "德州扑克",
     subtitle: "Texas Hold’em",

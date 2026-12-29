@@ -13,7 +13,8 @@
 | `/contact` | `app/(website)/contact/` | 独立联系页，兼容旧入口 `/me#contact`。 |
 | `/career` | `app/(website)/career/` | 双语履历、代表项目、研究、教育和奖项。履历和项目在 `content/history.ts`，研究在 `content/work.ts`。 |
 | `/blog`、`/ai-data-engine` | `app/(website)/` | 创作目录与原有文章。正文在 `content/articles/`，文章仅返回创作目录。 |
-| `/apps`、`/apps/<slug>` | `app/(products)/apps/` | 独立产品目录与应用，条目在 `content/products.ts`。仅展示筹备中的 Tune In 时，直接提供试听预览。 |
+| `/apps`、`/apps/<slug>` | `app/(products)/apps/` | 独立产品目录与应用，条目在 `content/products.ts`。仅展示《遇见》时直接提供试听和故事入口。 |
+| `/apps/listening` | `public/apps/listening/` | 《遇见》校园听说，独立静态包，`next.config.ts` 内部重写到 `index.html`。`POST /api/listening/feedback` 只转发提交，不提供收件箱。 |
 | `/apps/poker` | `app/(products)/apps/poker/` | River Club，2 至 9 人私人娱乐桌，不提供公开房间列表或筹码兑换。 |
 | `/lab` | `app/(lab)/lab/` | 自进化工作室，展示品牌标志和随滚动生长的理念树。 |
 | `/s/<id>` | `app/(sharing)/s/` | 预留分享页，不在导航中展示，没有上传服务。 |

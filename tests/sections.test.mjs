@@ -39,8 +39,13 @@ test("the homepage routes to independent sections without embedding their conten
 
 test("the product preview stands alone while the former listings remain accessible by URL", () => {
   const apps = read(join(pages, "apps.html"));
-  assert.match(apps, /Tune In/);
-  assert.match(apps, /即将推出/);
+  assert.match(apps, /遇见/);
+  assert.doesNotMatch(apps, /Tune In|即将推出/);
+  assert.match(apps, /href="\/apps\/listening"/);
+  const campus = read(join(process.cwd(), "public/apps/listening/index.html"));
+  assert.match(campus, /<base href="\/apps\/listening\/">/);
+  assert.match(campus, /name="feedback" content="\/api\/listening\/feedback"/);
+  assert.doesNotMatch(campus, /inbox|localhost|127\.0\.0\.1|@gmail\.com/);
   assert.match(apps, /<audio [^>]*src="\/apps\/tune-in-campus.mp3"/);
   assert.doesNotMatch(apps, /<dialog|德州扑克|\/apps\/poker|\/blog|RSI|自进化/);
   for (const route of ["apps/poker", "blog", "ai-data-engine"]) assert.ok(read(join(pages, `${route}.html`)));

@@ -27,7 +27,7 @@ async function website(browser, width) {
   assert.equal(await page.locator('main img:not([srcset])').count(), 0);
   assert.ok(await page.evaluate(() => performance.getEntriesByType("resource").every(r => !r.name.includes("_rsc="))));
   assert.equal(new URL(page.url()).pathname, "/apps");
-  assert.equal(await page.locator("main h1").textContent(), "Tune In");
+  assert.equal(await page.locator("main h1").textContent(), "遇见");
   assert.equal(await page.locator('#module-drawer, a[href="/me"],a[href="/career"],a[href="/apps/poker"]').count(), 0);
   assert.equal(await page.locator("audio").evaluate(el => el.paused), true);
   await button(page, "试听英语对话").click();
@@ -36,6 +36,12 @@ async function website(browser, width) {
   assert.equal(await page.locator("audio").evaluate(el => el.paused), true);
   await page.click("summary");
   assert.ok(await page.locator('details[open] p[lang="en"]').isVisible());
+  await layout(page);
+  await page.getByRole("link", { name: "进入故事" }).click();
+  await page.waitForURL(base + "/apps/listening");
+  await page.reload();
+  await page.locator('[data-action="begin"]').click();
+  await page.waitForSelector('.clip.playing .past');
   await layout(page);
   await route(page, "/me");
   await layout(page);
