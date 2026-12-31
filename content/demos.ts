@@ -8,7 +8,7 @@ type Demo = {
 export const demos: readonly Demo[] = [
   {
     href: "/others/new-year-2027/index.html",
-    title: "明年见 · 2027 跨年晚会",
-    english: "See You in 2027 · New Year's Eve",
+    title: "一起到零点 · 2027 跨年晚会",
+    english: "Together at Midnight · New Year 2027",
   },
 ];
