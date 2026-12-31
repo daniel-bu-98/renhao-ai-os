@@ -8,7 +8,7 @@ const nextConfig: NextConfig = {
     return [{ source: "/apps/listening", destination: "/apps/listening/index.html" }];
   },
   async redirects() {
-    const sources = ["/", "/others/:path*"];
+    const sources = ["/", "/others/travel/:path*"];
     if (productEntry !== "/apps") sources.push("/apps");
     return sources.map(source => ({ source, destination: productEntry, permanent: false }));
   },

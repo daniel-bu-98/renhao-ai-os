@@ -38,7 +38,7 @@ async function website(browser, width) {
   await layout(page);
   const sections = page.getByRole("navigation", { name: "Explore" });
   assert.ok(await sections.isVisible());
-  assert.deepEqual(await sections.getByRole("link").allTextContents(), ["Products", "Studio", "Work", "Contact"]);
+  assert.deepEqual(await sections.getByRole("link").allTextContents(), ["Products", "Studio", "Work", "Others", "Contact"]);
   assert.equal(await page.locator('.intro .byline').textContent(), 'Renhao Bu');
   assert.equal(await page.locator('.intro h1').textContent(), 'The world is still unfolding.');
   assert.equal(await page.locator('.intro p').textContent(), 'Building AI products for everyday life.');
@@ -77,6 +77,17 @@ async function website(browser, width) {
     }
     return blue > 1000 && orange > 100;
   }));
+  await sections.getByRole("link", { name: "Others" }).click();
+  await page.waitForURL(base + "/others");
+  await layout(page);
+  assert.equal(await page.locator("main h1").textContent(), "Demos");
+  await button(page, "切换到中文").click();
+  assert.equal(await page.locator("main h1").textContent(), "临时演示");
+  await drawer(page);
+  assert.equal(await page.locator('#module-drawer a[aria-current="page"]').textContent(), "其他");
+  await page.click('#module-drawer a[href="/me"]');
+  await page.waitForURL(base + "/me");
+  await button(page, "Switch to English").click();
   await sections.getByRole("link", { name: "Contact" }).click();
   await page.waitForURL(base + "/contact");
   await layout(page);
@@ -91,7 +102,7 @@ async function website(browser, width) {
   assert.equal(await page.locator(".intro .byline").textContent(), "卜仁豪");
   assert.equal(await page.locator(".intro h1").textContent(), "世界，仍在展开。");
   assert.equal(await page.locator(".intro p").textContent(), "用 AI，创造新的生活与工作方式。");
-  assert.deepEqual(await chinese.getByRole("link").allTextContents(), ["产品", "实验室", "职业", "联系"]);
+  assert.deepEqual(await chinese.getByRole("link").allTextContents(), ["产品", "实验室", "职业", "其他", "联系"]);
   if (width === 390) await page.setViewportSize({ width: 375, height: 667 });
   assert.ok(await page.locator(".intro h1").evaluate(el =>
     el.getBoundingClientRect().height <= parseFloat(getComputedStyle(el).lineHeight) + 1), "Keep the Chinese headline on one line");
@@ -105,7 +116,7 @@ async function website(browser, width) {
   await chinese.waitFor();
   await page.keyboard.press("Control+k");
   await page.locator("#module-drawer[open]").waitFor();
-  assert.deepEqual(await page.locator("#module-drawer nav a").allTextContents(), ["首页", "产品", "实验室", "职业", "联系"]);
+  assert.deepEqual(await page.locator("#module-drawer nav a").allTextContents(), ["首页", "产品", "实验室", "职业", "其他", "联系"]);
   await page.click('#module-drawer a[href="/career"]');
   await page.waitForURL(base + "/career");
   await button(page, "Switch to English").waitFor();
@@ -194,6 +205,9 @@ async function preferences(browser) {
   const first = await context.newPage();
   const second = await context.newPage();
   await route(first, "/me");
+  await route(second, "/others");
+  assert.equal(new URL(second.url()).pathname, "/others");
+  assert.equal(await second.locator('#module-drawer, a[href="/me"], a[href="/career"]').count(), 0);
   await route(second, "/blog");
   assert.equal(await second.locator('a[href="/me"]').count(), 0);
   await button(first, "Switch to dark mode").click();

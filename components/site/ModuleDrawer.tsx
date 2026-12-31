@@ -3,12 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { BookOpen, BriefcaseBusiness, Check, ChevronRight, CircleUserRound, EyeOff, LayoutGrid, Mail, Orbit, PanelLeft, X } from "lucide-react";
+import { BookOpen, BriefcaseBusiness, Check, ChevronRight, CircleUserRound, EyeOff, LayoutGrid, Mail, Orbit, PanelLeft, Shapes, X } from "lucide-react";
 import type { DirectoryEntry, NavLink, Section } from "@/config/navigation";
 import { read, subscribe, write } from "@/lib/browser-storage";
 import styles from "./surface.module.css";
 
-const icons = { person: CircleUserRound, work: BriefcaseBusiness, apps: LayoutGrid, writing: BookOpen, lab: Orbit, contact: Mail };
+const icons = { person: CircleUserRound, work: BriefcaseBusiness, apps: LayoutGrid, writing: BookOpen, lab: Orbit, contact: Mail, other: Shapes };
 const key = "section-directory:v4";
 
 // Only the personal page supplies a directory. Never put it in shared URLs or persistent settings.

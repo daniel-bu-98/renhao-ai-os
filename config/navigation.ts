@@ -1,7 +1,7 @@
 import { productEntry } from "@/content/products";
 
 export type NavLink = { href: string; label: string };
-export type Section = NavLink & { icon: "person" | "work" | "apps" | "writing" | "lab" | "contact" };
+export type Section = NavLink & { icon: "person" | "work" | "apps" | "writing" | "lab" | "contact" | "other" };
 export type DirectoryEntry = Section & { english: string };
 
 export const personal = { href: "/me", label: "个人主页", icon: "person" } as const;
@@ -9,6 +9,7 @@ export const career = { href: "/career", label: "职业", icon: "work" } as cons
 export const shelf = { href: "/apps", label: "产品", icon: "apps" } as const;
 export const writing = { href: "/blog", label: "个人创作", icon: "writing" } as const;
 export const lab = { href: "/lab", label: "实验室", icon: "lab" } as const;
+export const other = { href: "/others", label: "其他", icon: "other" } as const;
 
 export const contact = { href: "/contact", label: "联系", icon: "contact" } as const;
 
@@ -18,6 +19,7 @@ export const directory = [
   { ...shelf, href: productEntry, english: "Products" },
   { ...lab, english: "Studio" },
   { ...career, english: "Work" },
+  { ...other, english: "Others" },
   { ...contact, english: "Contact" },
 ] satisfies DirectoryEntry[];
 

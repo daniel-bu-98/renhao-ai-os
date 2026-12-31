@@ -3,7 +3,7 @@ import { siteMetadata } from "@/config/site";
 import Introduction from "./Introduction";
 
 export const metadata = siteMetadata(
-  "/me", "Renhao Bu｜卜仁豪", "卜仁豪的个人空间。产品、实验室、职业与联系。",
+  "/me", "Renhao Bu｜卜仁豪", "卜仁豪的个人空间。产品、实验室、职业、临时演示与联系。",
   { icon: "/personal.svg", unlisted: true },
 );
 

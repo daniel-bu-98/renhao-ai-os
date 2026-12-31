@@ -1,0 +1,34 @@
+.stack {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  width: 104px;
+  height: 92px;
+  color: var(--blue);
+}
+.stack::before, .stack::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  width: 74px;
+  height: 62px;
+  border-radius: 8px;
+}
+.stack::before { background: #ff7547; transform: translate(-9px, -6px) rotate(-12deg); }
+.stack::after { background: var(--tint); box-shadow: 0 3px 10px #00376e12; }
+.stack svg { transform: scaleX(1.18); }
+
+.list li { border-top: 1px solid var(--line); }
+.list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-block: 20px;
+  font-size: 18px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.list svg { flex: none; color: var(--blue); }
+.list a:is(:hover, :focus-visible) { color: var(--blue); }

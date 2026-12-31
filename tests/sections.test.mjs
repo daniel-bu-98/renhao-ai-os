@@ -8,16 +8,20 @@ const build = join(process.cwd(), ".next");
 const pages = join(build, "server", "app");
 const read = path => readFileSync(path, "utf8");
 
-test("root, product and retired links go straight to the sole public app", () => {
+test("only the retired travel paths redirect within the demos module", () => {
   const { redirects } = JSON.parse(read(join(build, "routes-manifest.json")));
-  for (const path of ["/", "/apps", "/others", "/others/travel", "/others/travel/index.html"]) {
+  for (const path of ["/", "/apps", "/others/travel", "/others/travel/index.html"]) {
     const match = redirects.find(rule => new RegExp(rule.regex).test(path));
     assert.equal(match?.destination, "/apps/listening", path);
     assert.equal(match.statusCode, 307);
   }
-  for (const path of ["/apps/listening", "/apps/listening/audio/gate-listen.mp3", "/apps/poker"]) {
+  for (const path of ["/apps/listening", "/apps/listening/audio/gate-listen.mp3", "/apps/poker", "/others", "/others/sample/index.html"]) {
     assert.ok(!redirects.some(rule => new RegExp(rule.regex).test(path)), path);
   }
+  const demos = read(join(pages, "others.html"));
+  assert.match(demos, /<h1>Demos<\/h1>/);
+  assert.match(demos, /noindex, nofollow/);
+  assert.doesNotMatch(demos, /id="module-drawer"|personal\.svg/);
 });
 
 test("the homepage routes to independent sections without embedding their contents", () => {
@@ -25,7 +29,7 @@ test("the homepage routes to independent sections without embedding their conten
   const career = read(join(pages, "career.html"));
   const contact = read(join(pages, "contact.html"));
   for (const html of [personal, career, contact]) assert.ok(html.includes("noindex, nofollow"));
-  for (const path of ["/apps/listening", "/lab", "/career", "/contact"]) assert.ok(personal.includes(`href="${path}"`));
+  for (const path of ["/apps/listening", "/lab", "/career", "/others", "/contact"]) assert.ok(personal.includes(`href="${path}"`));
   assert.doesNotMatch(personal, /href="\/blog|生活与兴趣|\/apps\/poker|Tune In|mailto:|feishu\.cn\/invitation|weixin:|id="experience"/);
   for (const href of ["mailto:burenhao@gmail.com", "https://github.com/daniel-bu-98", "https://www.feishu.cn/invitation/", "weixin://"]) {
     assert.ok(contact.includes(`href="${href}`), href);
@@ -63,7 +67,7 @@ test("the sidebar exposes the full directory only on the personal page, with wor
     for (const href of links.filter(href => href.startsWith("#"))) {
       assert.ok(html.includes(`id="${href.slice(1)}"`), `${route}: ${href}`);
     }
-    if (route === "me") assert.deepEqual(links, ["#top", "/apps/listening", "/lab", "/career", "/contact"]);
+    if (route === "me") assert.deepEqual(links, ["#top", "/apps/listening", "/lab", "/career", "/others", "/contact"]);
     if (route === "career") assert.ok(links.includes("#experience"));
     if (route === "lab") assert.deepEqual(links, ["#top", "#growth", "#rsi"]);
     if (route === "ai-data-engine") assert.ok(links.includes("#chapter-1"));
@@ -71,7 +75,7 @@ test("the sidebar exposes the full directory only on the personal page, with wor
 });
 
 test("public sections exclude personal contacts, resume links and profile previews", () => {
-  const routes = readdirSync(pages, { recursive: true }).filter(file => /^(apps|lab|blog|ai-data-engine|s)(\/.*)?\.html$/.test(file));
+  const routes = readdirSync(pages, { recursive: true }).filter(file => /^(apps|lab|blog|ai-data-engine|others|s)(\/.*)?\.html$/.test(file));
   assert.ok(routes.includes("apps.html"));
   for (const route of routes) {
     const html = read(join(pages, route));
@@ -83,7 +87,7 @@ test("public sections exclude personal contacts, resume links and profile previe
     for (const content of files) {
       const contact = /@gmail\.com|weixin:\/\/|feishu\.cn\/invitation|\/profile\/bu-renhao|\/opengraph-image\.png|["']\/(me|career|contact)\\?["'#/?]/i;
       assert.ok(!contact.test(content), `Personal content found in ${route}`);
-      if (/^(apps|s)[./]/.test(route)) {
+      if (/^(apps|others|s)[./]/.test(route)) {
         assert.ok(!/BU Renhao|Renhao Bu|卜仁豪|元戎启行|腾讯地图|理想汽车|博世/.test(content), `Identity found in ${route}`);
       }
     }

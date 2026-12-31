@@ -8,8 +8,9 @@
 
 | URL | 文件 | 用途 |
 | --- | --- | --- |
-| `/`、`/others/*` | `next.config.ts` | 临时重定向至当前产品入口，不返回个人首页。 |
-| `/me` | `app/(website)/me/` | 一屏个人首页，提供产品、实验室、职业和联系四个入口。 |
+| `/`、`/others/travel/*` | `next.config.ts` | 临时重定向至当前产品入口。 |
+| `/others` | `app/(website)/others/` | 临时演示网页与实验原型的独立收纳区。 |
+| `/me` | `app/(website)/me/` | 一屏个人首页，提供产品、实验室、职业、其他和联系五个入口。 |
 | `/contact` | `app/(website)/contact/` | 独立联系页，兼容旧入口 `/me#contact`。 |
 | `/career` | `app/(website)/career/` | 双语履历、代表项目、研究、教育和奖项。履历和项目在 `content/history.ts`，研究在 `content/work.ts`。 |
 | `/blog`、`/ai-data-engine` | `app/(website)/` | 创作目录与原有文章。正文在 `content/articles/`，文章仅返回创作目录。 |
@@ -21,7 +22,13 @@
 
 根布局只管理文档和域名。主页面共用 `Surface` 顶栏，首页与联系页使用 `PersonalFrame`，职业页使用 `Resume`，创作使用 `Publication`。产品详情和分享页保持独立，不引入个人导航、头像、联系组件或履历数据。各模块一起构建发布，并非独立部署。
 
-`/me` 顶栏直接展示四个模块，进入子页后可用侧边栏（`⌘K` / `Ctrl+K`）切换。首页、联系、职业、实验室和跨页目录支持中英文切换，语言偏好保存在 `localStorage`。只有 `/me` 提供完整目录，保存在当前标签页的 `sessionStorage`，选择「隐藏跨页入口」可清除。直接访问公开链接时仅提供本模块的快捷入口或章节。此功能不用于鉴权。
+从 `/me` 进入子页后可用侧边栏（`⌘K` / `Ctrl+K`）切换模块。首页、联系、职业、实验室、其他和跨页目录支持中英文切换，语言偏好保存在 `localStorage`。只有 `/me` 提供完整目录，保存在当前标签页的 `sessionStorage`，选择「隐藏跨页入口」可清除。直接访问公开链接时仅提供本模块的快捷入口或章节。此功能不用于鉴权。
+
+## 临时演示
+
+将可信的静态网页和相对路径资源放入 `public/others/<slug>/`，分享 `/others/<slug>/index.html`。也可以在 `app/(website)/others/<slug>/page.tsx` 创建独立页面。`travel` 保留给历史链接。
+
+需要在 `/others` 列出时，在 `content/demos.ts` 添加 `{ href, title, english }`，英文名可选。不登记仍可凭链接访问；彻底下线需同时移除对应页面及资源并重新部署。
 
 ## 接入一个产品
 
@@ -29,7 +36,7 @@
 2. 用 `siteMetadata("/apps/<slug>", 标题, 描述, { icon, image })` 设置产品自己的图标和分享图，不引用个人素材。仅外链产品无需新建站内页面。
 3. 在 `content/products.ts` 设置 `title`、`subtitle`、`category`、`cover` 和 `href`。`href: null` 只展示筹备状态。直达和刷新验证通过后再填 `/apps/<slug>` 或 HTTPS 外链。未打算公开的产品不要登记。
 
-分享页放在 `app/(sharing)/s/<id>/page.tsx`。`/me`、`/contact`、`/career`、`/lab` 与分享页默认请求搜索引擎不收录。**入口隔离与不收录不是访问控制**。知道路径的人仍能打开页面，公开仓库及 `public/` 下的文件也可直接读取。不要在这里存放私密文件、密钥或大型音视频。
+分享页放在 `app/(sharing)/s/<id>/page.tsx`。`/me`、`/contact`、`/career`、`/lab`、`/others` 与分享页默认请求搜索引擎不收录。**入口隔离与不收录不是访问控制**。知道路径的人仍能打开页面，公开仓库及 `public/` 下的文件也可直接读取。不要在这里存放私密文件、密钥或大型音视频。
 
 ## River Club
 
