@@ -24,6 +24,15 @@ test("only the retired travel paths redirect within the demos module", () => {
   assert.doesNotMatch(demos, /id="module-drawer"|personal\.svg/);
 });
 
+test("Others links to the party without publishing the private invitation or inline photos", () => {
+  const href = "/others/new-year-2027/index.html";
+  assert.ok(read(join(pages, "others.html")).includes(`href="${href}"`));
+  const party = read(join(process.cwd(), "public", href));
+  assert.match(party, /<title>明年见 · SEE YOU IN 2027<\/title>/);
+  assert.match(party, /noindex, nofollow/);
+  assert.doesNotMatch(party, /#album=|data:image\/(webp|jpeg|png);base64,[A-Za-z0-9+/]{100}/i);
+});
+
 test("the homepage routes to independent sections without embedding their contents", () => {
   const personal = read(join(pages, "me.html"));
   const career = read(join(pages, "career.html"));
