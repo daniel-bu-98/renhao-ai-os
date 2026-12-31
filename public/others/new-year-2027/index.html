@@ -168,7 +168,7 @@ function paintSlide(){
    star(255,-264,41,gold,.24);star(346,-172,22,cream);star(195,-427,22,cream,-.37);
   });
   if(cover){
-   const yc=vertical?799:534,s=vertical?.95:1;
+   const yc=vertical?799:602,s=vertical?.95:.89;
    glass(1,-6,yc,s);glass(-1,6,yc,s);star(0,yc-26,36,gold);
    for(let i=-2;i<=2;i++)at(0,yc-4,i*.39,1,()=>line(`M0 -51 L0 ${i%2?-86:-103}`,null,cream,5));
    star(-105,yc+148,17,cream);star(107,yc+199,25,gold,.2);star(-38,yc+247,13,pink);
